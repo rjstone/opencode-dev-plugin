@@ -1,54 +1,53 @@
-# harness-plugin-template
+# opencode-dev-plugin
 
-[![check](https://raw.githubusercontent.com/rjstone/harness-plugin-template/badges/check.svg)](https://github.com/rjstone/harness-plugin-template/actions/workflows/check.yml)
-![tests](https://raw.githubusercontent.com/rjstone/harness-plugin-template/badges/tests.svg)
-![version](https://raw.githubusercontent.com/rjstone/harness-plugin-template/badges/version.svg)
-![license](https://raw.githubusercontent.com/rjstone/harness-plugin-template/badges/license.svg)
+[![check](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/check.svg)](https://github.com/rjstone/opencode-dev-plugin/actions/workflows/check.yml)
+![tests](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/tests.svg)
+![version](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/version.svg)
+![license](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/license.svg)
 
-A template for one coding-agent plugin that installs, from the same repository, into Claude
-Code, OpenAI Codex, GitHub Copilot CLI, VS Code, Cursor, Google Antigravity, Gemini CLI, Qwen
-Code, Kiro, Factory Droid, Augment Auggie, JetBrains Junie, Devin, Hermes, Kimi Code, opencode
-and Pi, and through `npx skills`.
+Skills for developing with [opencode](https://opencode.ai) v2, for any coding agent. Each skill
+carries a cached copy of the relevant upstream docs, so the agent answers from the real
+reference instead of memory, and says whether an API is v1 or v2.
 
-You write skills (and optionally agents, hooks, MCP servers and code) once. A small generator
-writes every harness's manifest from one file, `plugin.config.json`, so the name, version and
-description are kept in one place. CI fails if a generated file is out of date.
+| Skill | Use it for |
+|---|---|
+| `opencode-build` | writing opencode plugins: `Plugin.define`, hooks, tools, `@opencode/plugin`, SDK and client, porting v1 plugins |
+| `opencode-cli` | the CLI and TUI: `opencode run`, sessions, models, `cli.json`, keybinds, themes, web UI, ACP |
+| `opencode-api` | the server HTTP API, from its OpenAPI spec (searched with a script, too large to read whole) |
+| `opencode-console` | OpenCode Console: workspaces, members, budgets, keys, inference endpoints, the Console CLI and MCP server |
 
-## Using the template
+The skills moved here, with their history, from
+[rjstone/agent-skills](https://github.com/rjstone/agent-skills).
 
-1. Create a repository from this template. Name it after the plugin (lowercase, hyphens).
-2. Edit `plugin.config.json`: name, description, author, URLs, and which harnesses to ship to.
-3. Replace `skills/example/` with your skills and `assets/icon.png` with your icon.
-4. Run `node scripts/build.ts` (Node 22.18 or later) and commit what it writes.
+## Installing
 
-[`AGENTS.md`](AGENTS.md) documents the full layout, every metadata file, the conflicts between
-harnesses and how this layout resolves them.
-
-## Installing a plugin made from it
-
-Replace `<owner>/<repo>` and `<name>` with the plugin's own.
 
 | Harness | Command |
 |---|---|
-| Claude Code | `/plugin marketplace add <owner>/<repo>`, then `/plugin install <name>@<name>` |
-| OpenAI Codex | `codex plugin marketplace add <owner>/<repo>` |
-| GitHub Copilot CLI | `copilot plugin install <owner>/<repo>` |
-| VS Code | add `"<owner>/<repo>"` to the `chat.plugins.marketplaces` setting |
+| Claude Code | `/plugin marketplace add rjstone/opencode-dev-plugin`, then `/plugin install opencode-dev-plugin@opencode-dev-plugin` |
+| OpenAI Codex | `codex plugin marketplace add rjstone/opencode-dev-plugin` |
+| GitHub Copilot CLI | `copilot plugin install rjstone/opencode-dev-plugin` |
+| VS Code | add `"rjstone/opencode-dev-plugin"` to the `chat.plugins.marketplaces` setting |
 | Cursor | install from the Cursor marketplace once published |
-| Google Antigravity | `agy plugin install https://github.com/<owner>/<repo>` |
-| Gemini CLI | `gemini extensions install https://github.com/<owner>/<repo>` |
-| Qwen Code | `qwen extensions install <owner>/<repo>` |
+| Google Antigravity | `agy plugin install https://github.com/rjstone/opencode-dev-plugin` |
+| Gemini CLI | `gemini extensions install https://github.com/rjstone/opencode-dev-plugin` |
+| Qwen Code | `qwen extensions install rjstone/opencode-dev-plugin` |
 | Kiro | Powers panel, Add Custom Power, then the repository URL |
-| Factory Droid | `droid plugin marketplace add <owner>/<repo>`, then `droid plugin install <name>@<name>` |
-| Augment Auggie | `auggie plugin marketplace add <owner>/<repo>` |
-| JetBrains Junie CLI | `/extensions marketplace add <owner>/<repo>`, then `/extensions install <name>` |
-| Devin | `devin plugins install <owner>/<repo>` |
-| Hermes | `hermes plugins install <owner>/<repo>` |
-| opencode | add `https://raw.githubusercontent.com/<owner>/<repo>/main/skills/` to `skills` in `opencode.json` |
-| Pi | `pi install git:github.com/<owner>/<repo>` |
-| Any agent, skills only | `npx skills add <owner>/<repo>` |
+| Factory Droid | `droid plugin marketplace add rjstone/opencode-dev-plugin`, then `droid plugin install opencode-dev-plugin@opencode-dev-plugin` |
+| Augment Auggie | `auggie plugin marketplace add rjstone/opencode-dev-plugin` |
+| JetBrains Junie CLI | `/extensions marketplace add rjstone/opencode-dev-plugin`, then `/extensions install opencode-dev-plugin` |
+| Devin | `devin plugins install rjstone/opencode-dev-plugin` |
+| Hermes | `hermes plugins install rjstone/opencode-dev-plugin` |
+| opencode | add `https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/main/skills/` to `skills` in `opencode.json` |
+| Pi | `pi install git:github.com/rjstone/opencode-dev-plugin` |
+| Any agent, skills only | `npx skills add rjstone/opencode-dev-plugin` |
 
 Some of these are still being tested; see [`TODO.md`](TODO.md).
+
+## Developing
+
+[`AGENTS.md`](AGENTS.md) documents the layout, the generator and the skill maintenance rules.
+Run `npm test` and `python3 -m unittest discover -s tests` before committing.
 
 ## Licence
 

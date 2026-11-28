@@ -7,10 +7,42 @@ commit history (see `cliff.toml`); don't edit by hand.
 
 ### Features
 
-- Build the template: generator, config, example skill, CI ([c782887](https://github.com/rjstone/harness-plugin-template/commit/c7828872bc0e0942e82b5db67f74a7f2e6c2729b))
+- Import opencode skills with history from rjstone/agent-skills ([6e34cfe](https://github.com/rjstone/opencode-dev-plugin/commit/6e34cfe31469c0e2ffb60f5c2249ef879e29856a))
 
-### Documentation
+### Changes
 
-- Layout proposal for a multi-harness plugin template; TODO ([65abff3](https://github.com/rjstone/harness-plugin-template/commit/65abff3e0dcb917750718eb1a9399561859716ef))
+- Set up the pack: opencode-build skill, tests, CI, notes ([3626cb5](https://github.com/rjstone/opencode-dev-plugin/commit/3626cb513b8200fd5e52d69c14a4d1355c4ad72c))
+- Skill frontmatter standard: license, author, source, version required ([9ebee7d](https://github.com/rjstone/opencode-dev-plugin/commit/9ebee7de34769d795d156b728bb3ff315a26306b))
+- Test only changed skills, run on PRs, enforce version bumps ([73950fb](https://github.com/rjstone/opencode-dev-plugin/commit/73950fb834ebc39c678c98269dc8201125b60de5))
+- Add opencode-cli skill (squash of skill/opencode-cli) ([f3c2f09](https://github.com/rjstone/opencode-dev-plugin/commit/f3c2f090c44e0e62c01015fa4782575d53490745))
+- Add opencode-api skill (squash of skill/opencode-api) ([f1a0003](https://github.com/rjstone/opencode-dev-plugin/commit/f1a0003fec3f11d11401d0559f2e274170b76d41))
+- Opencode-build 0.1.1: ERRATA E01 - tool namespaces and Code Mode names ([36814d8](https://github.com/rjstone/opencode-dev-plugin/commit/36814d8400c0e26df8a92d4853873782665fddef))
+- ERRATA E02 - session hook reference type names ([b8d266a](https://github.com/rjstone/opencode-dev-plugin/commit/b8d266aa6af70150d94aa777f53d1bed2e180665))
+- ERRATA E03 (content vs output) and E01 confirmations ([deb4605](https://github.com/rjstone/opencode-dev-plugin/commit/deb4605d713d91501a1c4dae375d7246f5ba42f8))
+- Add *.local.md references for ctx and client types ([5a2c1c4](https://github.com/rjstone/opencode-dev-plugin/commit/5a2c1c43e25e9d2ec821b081bcc4c22e44f77b26))
+- Add scripts that print installed type declarations ([cc20001](https://github.com/rjstone/opencode-dev-plugin/commit/cc20001234f2e2d58036eae350bc73ddea4cb25a))
+- Notes on non-obvious session members and plugin-only domains ([6ba841c](https://github.com/rjstone/opencode-dev-plugin/commit/6ba841c0dbea3c1a07e3b929695b26d349340ea7))
+- Move maintenance guidance to MAINTAINING.md ([acd5dac](https://github.com/rjstone/opencode-dev-plugin/commit/acd5dac0bfc19ba95f01b459e388d38a5b124f8e))
+- Point .local.md material at the opencode source ([f149d46](https://github.com/rjstone/opencode-dev-plugin/commit/f149d4603c8ed2f64d389ce84e637e28a6f6bb3a))
+- GUI and loader notes from the opencode source ([08a21f5](https://github.com/rjstone/opencode-dev-plugin/commit/08a21f5ff00f9d6b35396e96bbd7065dadd7ec42))
+- Opencode-build 0.2.0: *.local.md type references and declaration scripts (#2) ([6471ee1](https://github.com/rjstone/opencode-dev-plugin/commit/6471ee1dfb6f4931fa7ecb8664d83861662ed831))
+- Opencode-api 0.1.1: location query, plugin RPC body, throwaway server ([cbfab6f](https://github.com/rjstone/opencode-dev-plugin/commit/cbfab6f6ea89d8583ab8399c0ef481f5566d0866))
+- Api_lookup --op: parameter style, deepObject URL form, curl line ([6579e35](https://github.com/rjstone/opencode-dev-plugin/commit/6579e353c2fc130006d68482563d01897f8e0bb4))
+- Version 0.2.0 (minor: new api_lookup --op output) ([48640ff](https://github.com/rjstone/opencode-dev-plugin/commit/48640ff7252a3207e737e8d574afd9d2a98bba37))
+- Errata for RPC and reference types, /reload exports note ([ae93ff2](https://github.com/rjstone/opencode-dev-plugin/commit/ae93ff20b057b070a06fc358af4cda698d53ca91))
+- E05 - the server keeps a plugin reference's description ([b2e51fb](https://github.com/rjstone/opencode-dev-plugin/commit/b2e51fb598d223c41eea58f72971a8f810f56a69))
+- Opencode-build 0.3.0: headless plugin probe, load and V1 notes ([0fc7eeb](https://github.com/rjstone/opencode-dev-plugin/commit/0fc7eebe2104380aadff52936312f6cbbf13f60f))
+- Opencode-build 0.3.0: errata, headless plugin probe, load and V1 notes (#4) ([aac1de2](https://github.com/rjstone/opencode-dev-plugin/commit/aac1de2143534a5ec7d73931cea1d9aaffe6a422))
+- Merge branch 'main' into update/opencode-api ([a39011b](https://github.com/rjstone/opencode-dev-plugin/commit/a39011bf3a0387fd3acb4f46c46af930b5db7fb2))
+- Opencode-api 0.2.0: location query, plugin RPC body, api_lookup style + curl lines (#5) ([1b7bf83](https://github.com/rjstone/opencode-dev-plugin/commit/1b7bf8397c913288cd85ca58a9775c7d68b68c34))
+- Refresh references from upstream docs, bump to 0.2.1 ([42af31f](https://github.com/rjstone/opencode-dev-plugin/commit/42af31f2632d0d4b78a74cd2d2a99f5f647d0e71))
+- Refresh references from upstream docs, bump to 0.1.1 ([6dba58c](https://github.com/rjstone/opencode-dev-plugin/commit/6dba58c4026e687e6823cc6e13134ffb5a727c85))
+- Refresh references from upstream docs, bump to 0.3.1 ([3147beb](https://github.com/rjstone/opencode-dev-plugin/commit/3147bebd0e3deffb5dbdbcef34d0c751edb69bbc))
+- Re-check errata E01-E05 against 2.3.2, all still apply ([4037fef](https://github.com/rjstone/opencode-dev-plugin/commit/4037fef197cc1db40081f476b7aa93af465cd4a1))
+- Refresh references, re-check errata (0.3.1) (#25) ([a3a74da](https://github.com/rjstone/opencode-dev-plugin/commit/a3a74dadb65fa6cc5cf883bb97b5e6b9cb585f1b))
+- Merge branch 'main' into update/opencode-cli ([d06b533](https://github.com/rjstone/opencode-dev-plugin/commit/d06b5337e31e8ee83fbd186759f171a642cd2010))
+- Refresh references (0.1.1) (#26) ([5c43dc0](https://github.com/rjstone/opencode-dev-plugin/commit/5c43dc0793ea85f5d48b814fd80c2f392006a33d))
+- Merge branch 'main' into update/opencode-api ([19637a0](https://github.com/rjstone/opencode-dev-plugin/commit/19637a0e96879d209ff75fb0f7d78f80dc433cd5))
+- Add opencode-console skill (0.1.0) (#28) ([a49146c](https://github.com/rjstone/opencode-dev-plugin/commit/a49146c828c77f377ae54bc5fdb62504efcca4b6))
 
 

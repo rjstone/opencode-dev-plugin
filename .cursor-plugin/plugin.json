@@ -1,19 +1,22 @@
 {
-  "name": "harness-plugin-template",
+  "name": "opencode-dev-plugin",
   "version": "0.1.0",
-  "description": "Template for one coding-agent plugin that installs into Claude Code, Codex, Copilot, Cursor, Antigravity, Gemini CLI, opencode, Pi and other harnesses, and through npx skills.",
+  "description": "Skills for working with opencode v2: building plugins (@opencode/plugin, SDK, client), the CLI and TUI, the server HTTP API, and OpenCode Console administration and inference, with cached upstream docs.",
   "author": {
     "name": "rjstone",
     "url": "https://github.com/rjstone"
   },
-  "homepage": "https://github.com/rjstone/harness-plugin-template",
-  "repository": "https://github.com/rjstone/harness-plugin-template",
+  "homepage": "https://github.com/rjstone/opencode-dev-plugin",
+  "repository": "https://github.com/rjstone/opencode-dev-plugin",
   "license": "MIT",
   "keywords": [
-    "template",
+    "opencode",
     "skills",
-    "agent-plugins"
+    "plugins",
+    "cli",
+    "api",
+    "console"
   ],
-  "displayName": "Harness Plugin Template",
+  "displayName": "OpenCode Dev",
   "logo": "./assets/icon.png"
 }

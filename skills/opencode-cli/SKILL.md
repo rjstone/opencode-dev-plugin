@@ -5,8 +5,8 @@ compatibility: Refreshing references/ (scripts/refresh_references.py) needs netw
 license: MIT
 metadata:
   author: Robert Stone
-  source: https://github.com/rjstone/agent-skills
-  version: "0.1.1"
+  source: https://github.com/rjstone/opencode-dev-plugin
+  version: "0.1.2"
 ---
 
 # opencode CLI docs (v2)

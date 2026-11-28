@@ -5,8 +5,8 @@ compatibility: Refreshing references/ (scripts/refresh_references.py) and live p
 license: MIT
 metadata:
   author: Robert Stone
-  source: https://github.com/rjstone/agent-skills
-  version: "0.1.0"
+  source: https://github.com/rjstone/opencode-dev-plugin
+  version: "0.1.1"
 ---
 
 # OpenCode Console

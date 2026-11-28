@@ -21,6 +21,38 @@ The layout comes from each harness's docs (read 2026-11-27) and was checked agai
 were not confirmed in a primary source; **[T]** items need a real install test and are tracked
 in `TODO.md`.
 
+## This plugin: opencode-dev-plugin
+
+This repo was made from `rjstone/harness-plugin-template`; the template reference below still
+applies. It ships four skills for opencode v2, moved here with their history from
+`rjstone/agent-skills` (the user, 2026-11-28):
+
+- `opencode-build` - opencode v2 Build docs (plugins, client, SDK) cached as Markdown in
+  `references/`, with `scripts/refresh_references.py` to update them and `ERRATA.md` for known
+  doc mistakes. Never hand-edit downloaded `references/` pages (a test compares each with its
+  hash in `references/manifest.json`). Our own additions go in `references/X.local.md` beside
+  the page `X.md` they supplement. Maintenance details are in the skill's `MAINTAINING.md`.
+- `opencode-cli` - opencode v2 CLI docs (commands, `cli.json`, keybinds, themes, web UI, ACP)
+  cached the same way, with its own refresh script copy and `ERRATA.md`.
+- `opencode-api` - the server's published OpenAPI spec cached in `references/openapi.json`,
+  searched with `scripts/api_lookup.py` (too large to read whole).
+- `opencode-console` - OpenCode Console docs cached like `opencode-cli`, with every dollar
+  amount except `$0` replaced by `[check-api]` at download; `SKILL.md` says how to look prices
+  up live. Our own `CLI.md` and `API.md` sit beside `SKILL.md`, not in `references/`.
+
+Rules carried over from `agent-skills`:
+
+- Skill frontmatter order: `name`, `description` ("Use when ..."), optional `compatibility`,
+  `license: MIT`, `metadata` (`author`, `source`, quoted `version`, optional `credits`).
+  `metadata.source` is this repo (before 2026-11-28 it was `rjstone/agent-skills`).
+- Bump a skill's `metadata.version` on every change to it (major: breaking; minor: new files or
+  features; patch: fixes). A version a script reports lives in one place and never passes
+  `metadata.version`.
+- Public repo: no secrets, account names, hostnames or home paths in any file.
+- Skill tests are stdlib `unittest` files `tests/test_<skill>.py`, each starting with
+  `if not selected("<skill>"): raise unittest.SkipTest(...)` (`tests/_select.py`; `SKILLS=a,b`
+  limits a run). Run `python3 -m unittest discover -s tests`. No network in tests.
+
 ## Making a plugin from the template
 
 1. Create a repo from the template. Its folder name is the plugin name (Gemini and Qwen expect

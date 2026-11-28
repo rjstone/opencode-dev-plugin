@@ -5,8 +5,8 @@ compatibility: Refreshing references/openapi.json (scripts/refresh_references.py
 license: MIT
 metadata:
   author: Robert Stone
-  source: https://github.com/rjstone/agent-skills
-  version: "0.2.1"
+  source: https://github.com/rjstone/opencode-dev-plugin
+  version: "0.2.2"
 ---
 
 # opencode server API (v2)

@@ -22,6 +22,8 @@ jobs:
       - name: Generator tests
         shell: bash
         run: npm test 2>&1 | tee "$RUNNER_TEMP/node-test.log"
+      - name: Skill tests (Python, stdlib only)
+        run: python3 -m unittest discover -s tests -v
       - name: Generated files are up to date
         run: node scripts/build.ts --check
       - name: Type-check the generator and tests

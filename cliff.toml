@@ -22,7 +22,7 @@ body = """
 - {% if commit.scope %}**{{ commit.scope }}:** {% endif %}\
 {% if commit.breaking %}**BREAKING** {% endif %}\
 {{ commit.message | split(pat="\n") | first | upper_first | trim }} \
-([{{ commit.id | truncate(length=7, end="") }}](https://github.com/rjstone/harness-plugin-template/commit/{{ commit.id }}))\
+([{{ commit.id | truncate(length=7, end="") }}](https://github.com/rjstone/opencode-dev-plugin/commit/{{ commit.id }}))\
 {% endfor %}
 {% endfor %}\n
 """

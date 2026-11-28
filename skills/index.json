@@ -1,10 +1,100 @@
 {
   "skills": [
     {
-      "name": "example",
-      "version": "0.1.0",
+      "name": "opencode-api",
+      "version": "0.2.2",
       "files": [
-        "SKILL.md"
+        "ERRATA.md",
+        "SKILL.md",
+        "references/manifest.json",
+        "references/openapi.json",
+        "scripts/api_lookup.py",
+        "scripts/refresh_references.py"
+      ]
+    },
+    {
+      "name": "opencode-build",
+      "version": "0.3.2",
+      "files": [
+        "ERRATA.md",
+        "MAINTAINING.md",
+        "SKILL.md",
+        "references/client-effect.md",
+        "references/client.local.md",
+        "references/client.md",
+        "references/intro.md",
+        "references/manifest.json",
+        "references/plugins-cli.md",
+        "references/plugins-effect-rpc.md",
+        "references/plugins-effect.md",
+        "references/plugins-gui.local.md",
+        "references/plugins-gui.md",
+        "references/plugins-migrate-v1.local.md",
+        "references/plugins-migrate-v1.md",
+        "references/plugins-rpc.md",
+        "references/plugins-server.local.md",
+        "references/plugins-server.md",
+        "references/plugins.local.md",
+        "references/plugins.md",
+        "references/sdk-cloudflare.md",
+        "references/sdk-effect.md",
+        "references/sdk.md",
+        "scripts/client_outline.py",
+        "scripts/dts_decls.py",
+        "scripts/plugin_probe.py",
+        "scripts/refresh_references.py"
+      ]
+    },
+    {
+      "name": "opencode-cli",
+      "version": "0.1.2",
+      "files": [
+        "ERRATA.md",
+        "SKILL.md",
+        "references/acp.md",
+        "references/commands.md",
+        "references/config.md",
+        "references/intro.md",
+        "references/keybinds.md",
+        "references/manifest.json",
+        "references/plugins.md",
+        "references/providers.md",
+        "references/theme.md",
+        "references/tui.md",
+        "references/web.md",
+        "scripts/refresh_references.py"
+      ]
+    },
+    {
+      "name": "opencode-console",
+      "version": "0.1.1",
+      "files": [
+        "API.md",
+        "CLI.md",
+        "SKILL.md",
+        "references/api-inference.md",
+        "references/api-models.md",
+        "references/api-providers.md",
+        "references/api.md",
+        "references/billing.md",
+        "references/budgets.md",
+        "references/go.md",
+        "references/harnesses-claude-code.md",
+        "references/harnesses-codex.md",
+        "references/harnesses-hermes.md",
+        "references/harnesses-pi.md",
+        "references/harnesses-raycast.md",
+        "references/harnesses.md",
+        "references/intro.md",
+        "references/manifest.json",
+        "references/members.md",
+        "references/models.md",
+        "references/providers.md",
+        "references/scim.md",
+        "references/sso.md",
+        "references/websearch.md",
+        "references/workspaces.md",
+        "scripts/refresh_references.py"
       ]
     }
   ]
