@@ -1,0 +1,477 @@
+# AGENTS.md
+
+Instructions for coding agents (any harness) working in this repository, and the reference for
+its layout. `CLAUDE.md` imports this file. Devin also loads a plugin's root `AGENTS.md` as an
+always-on rule; that is accepted (see conflict 5), so keep this file free of anything a plugin
+user must not see.
+
+## What this repo is
+
+A template for **one plugin that installs, from the same repository, into every major coding
+harness and through `npx skills`**: Claude Code, OpenAI Codex, GitHub Copilot CLI, VS Code agent
+plugins, Cursor, Google Antigravity, Gemini CLI, Qwen Code, Kiro, Factory Droid, Augment Auggie,
+JetBrains Junie, Devin, Hermes, Kimi Code, Muse, opencode, Pi, Cline and Amp.
+
+Every manifest is generated from `plugin.config.json` by `scripts/build.ts`. This file documents
+the full tree and every metadata file, including parts a given plugin won't use: unused folders
+are described here, not created empty.
+
+The layout comes from each harness's docs (read 2026-11-27) and was checked against
+`obra/superpowers` v7.0.2, a long-lived plugin shipped to many harnesses. Items marked **[U]**
+were not confirmed in a primary source; **[T]** items need a real install test and are tracked
+in `TODO.md`.
+
+## Making a plugin from the template
+
+1. Create a repo from the template. Its folder name is the plugin name (Gemini and Qwen expect
+   them to match).
+2. Edit `plugin.config.json`: `name` (see "Name rule"), `displayName`, `description`,
+   `shortDescription`, `author`, URLs, `keywords`, `category`, and `harnesses` (turn off what the
+   plugin doesn't ship to).
+3. Replace `skills/example/` with real skills, and `assets/icon.png` with the plugin's icon.
+4. Add optional parts (agents, hooks, MCP, code) from "Layout" below.
+5. `node scripts/build.ts`, then commit everything it wrote. CI fails if a generated file is
+   stale (`--check`).
+6. Update `README.md` (install table, owner/repo, and the badge row's owner/repo) and `cliff.toml`
+   (commit link).
+
+## Rules
+
+1. **The repo root is the plugin.** Harnesses that install from a git URL (Gemini's gallery,
+   `pi install git:`, `opencode plugin add github:`, `amp plugins add`, `cline plugin install`,
+   Kiro, Devin, `npx skills add`) handle a root plugin best; Gemini's gallery requires the
+   manifest at the root.
+2. **Harness-neutral content lives once, at the root**: `skills/`, `agents/`, `hooks/`, `mcp/`,
+   `assets/`. No per-harness copies and no symlinks (Windows needs admin rights for them).
+3. **Harness-specific metadata goes where that harness looks**: a dot folder (`.claude-plugin/`,
+   `.cursor-plugin/`, ...), a root file (`gemini-extension.json`) or a reverse-domain folder
+   (`com.github.copilot/`).
+4. **Code only one harness runs goes where that harness loads it from the repo root** when it
+   can (`.opencode/plugins/`, `.pi/extensions/`, `.hermes-plugin/`), else in a top-level folder
+   named after the harness (`cline/`, `amp/`).
+5. **Never edit a generated file by hand** ("gen" in the tree). Change `plugin.config.json` or
+   the inputs and run `node scripts/build.ts`.
+6. **One icon**: `assets/icon.png`, square PNG, 512-2048 px, under 2 MB. Every icon field points
+   at it (conflict 8).
+7. **Public by default**: no secrets, tokens or personal paths in any file. Hook and MCP programs
+   read keys from the environment at run time.
+
+## Layout
+
+Legend: **core** = in every plugin; **gen** = written by `scripts/build.ts`; **opt** = add when
+the plugin uses it; **doc** = described here only, not in the template.
+
+```
+.
+├── plugin.config.json            core  single source of truth for metadata (see "Generator")
+├── plugin.json                   gen   Agent Plugins 1.0 manifest + extensions["com.openai"] (Codex)
+├── mcp.json                      gen   Agent Plugins MCP file ($schema, type, ${PLUGIN_ROOT}); needs mcp/servers.json
+├── package.json                  gen   dev scripts; opencode "main" and Pi "pi" key when those are on
+├── skills/                       core  one folder per skill, no nesting
+│   ├── <name>/SKILL.md                 Agent Skills spec; optional scripts/, references/, assets/
+│   └── index.json                gen   opencode HTTP skill catalog
+├── agents/                       opt   subagents, Claude-format Markdown (Claude, Cursor, Gemini,
+│   └── <name>.md                       Augment, Devin, Qwen, Antigravity; Droid merges into droids/)
+├── commands/                     opt   slash commands: <name>.md (Claude, Cursor, Augment, Qwen) and
+│                                       <name>.toml (Gemini). Prefer skills: most harnesses show them as /commands
+├── hooks/                        opt
+│   ├── hooks.json                opt   Claude schema; Augment, Junie, Droid read it; Gemini tolerates it [T]
+│   ├── hooks-cursor.json         opt   Cursor schema (version 1, camelCase events); the generator links it
+│   ├── run-hook.cmd              opt   polyglot launcher: one file runs as a cmd.exe batch and in bash
+│   └── <hook-name>               opt   the hook programs every config points at
+├── rules/<name>.md               opt   Antigravity and Devin rules (trigger frontmatter); Cursor rules (.mdc ok)
+├── mcp/
+│   ├── servers.json              opt   neutral MCP list; the generator writes every MCP file from it
+│   └── <server code>             opt
+├── assets/icon.png               core
+├── .claude-plugin/
+│   ├── plugin.json               gen   Claude Code manifest
+│   └── marketplace.json          gen   one-plugin marketplace, source "./" (Claude, Copilot, Droid,
+│                                       Augment, Junie; Codex reads it as a legacy location)
+├── .mcp.json                     gen   Claude-format MCP (${CLAUDE_PLUGIN_ROOT}); Cursor, Droid, Augment, Devin read it
+├── .cursor-plugin/plugin.json    gen   Cursor manifest; links .mcp.json and hooks/hooks-cursor.json
+├── .antigravity-plugin/plugin.json gen Antigravity manifest
+├── mcp_config.json               gen   Antigravity MCP file
+├── gemini-extension.json         gen   Gemini CLI manifest (mcpServers inline; contextFileName if GEMINI.md exists)
+├── GEMINI.md                     opt   Gemini CLI context file
+├── com.github.copilot/           opt   Copilot CLI + VS Code extras for the Agent Plugins form
+│   ├── agents/<name>.agent.md    gen   from agents/ (name and description only)
+│   ├── commands/                 opt   hand-written
+│   ├── hooks/hooks.json          opt   Copilot schema ({"version":1,"hooks":{"preToolUse":[...]}})
+│   └── lsp.json                  opt
+├── .kimi-plugin/plugin.json      gen   Kimi Code manifest
+├── .muse-plugin/                 gen   Muse plugin.json + marketplace.json (off by default)
+├── index.js                      opt   opencode v2 directory-form entry: re-exports the plugin
+├── .opencode/plugins/<name>.js   opt   opencode plugin, V1 + V2 in one dependency-free file
+├── .pi/extensions/<name>.ts      opt   Pi extension (skills come from "pi.skills": ["./skills"])
+├── .hermes-plugin/               opt   Hermes native plugin: plugin.yaml + __init__.py
+├── cline/                        doc   Cline plugin (package.json "cline" key)
+├── amp/                          doc   Amp plugin module (<name>/index.ts)
+├── scripts/                      core  the generator (build.ts, generate.ts, types.ts, frontmatter.ts),
+│                                       badges.sh (README badges, see "Badges")
+├── tests/build.test.ts           core  generator tests (node:test, throwaway folders, no network)
+├── .github/workflows/
+│   ├── check.yml                 core  tests, --check, type check, claude plugin validate; badges job
+│   ├── release.yml               core  GitHub Release from git-cliff notes on a vX.Y.Z tag
+│   └── notify-marketplace.yml    opt   start rjstone/plugin-marketplace's update job
+├── AGENTS.md, CLAUDE.md          core  CLAUDE.md is "@AGENTS.md" plus Claude-only notes
+├── README.md                     core  ≥ 40 words (Claude directory check); install table
+├── TODO.md                       core  open work and the [T] install tests
+├── CHANGELOG.md                  gen   git-cliff (not scripts/build.ts)
+├── cliff.toml, tsconfig.json, .gitignore   core
+└── LICENSE                       core  MIT
+```
+
+Not generated, on purpose:
+
+- `.codex-plugin/plugin.json`: Codex prefers the root `plugin.json`, whose
+  `extensions["com.openai"]` replaces `.codex-plugin/plugin.json` entirely (conflict 13).
+- `.github/plugin/`, `.plugin/`, a root `marketplace.json`: Copilot reads them before
+  `.claude-plugin/`, and a root `marketplace.json` would take priority over Claude's for Copilot.
+- `.factory-plugin/`, `.augment-plugin/`, `.devin-plugin/`, `.junie-extension/`: those harnesses
+  read `.claude-plugin/` (Droid copies it to `.factory-plugin/` itself).
+- `qwen-extension.json`: Qwen loads the Agent Plugins form natively and converts Gemini and
+  Claude ones. Add it by hand only for Qwen-only features (channels, workflows).
+- `.cursor-plugin/marketplace.json`, `.agents/plugins/marketplace.json`: multi-plugin and Codex
+  catalogs belong in `rjstone/plugin-marketplace`, which generates them.
+- `skills.sh.json`: `npx skills` finds `skills/` by itself.
+
+## Generator
+
+TypeScript with no dependencies. Node ≥ 22.18 runs `.ts` directly by stripping types, so there
+is no build step. Keep `scripts/*.ts` to erasable syntax (no `enum`, `namespace` or parameter
+properties); `tsconfig.json` enforces it with `erasableSyntaxOnly`.
+
+| Command | What it does |
+|---|---|
+| `node scripts/build.ts` (`npm run build`) | writes every generated file; deletes generated files whose harness is off or whose input is gone |
+| `node scripts/build.ts --check` (`npm run check`) | exits 1 on a missing, stale or leftover generated file, or on a content error |
+| `--root <dir>` | run against another plugin folder |
+| `npm test` | generator tests |
+| `npm run typecheck` | `tsc` strict (installs `typescript` and `@types/node` into the git-ignored `node_modules`) |
+
+Modules: `types.ts` (config shape, `validateConfig`, `nameProblem`), `frontmatter.ts`
+(SKILL.md and agent frontmatter), `generate.ts` (`plan` computes every file, `diff` compares,
+`write` applies), `build.ts` (command line).
+
+### `plugin.config.json`
+
+| Field | Rules | Used by |
+|---|---|---|
+| `name` | see "Name rule" | every manifest |
+| `displayName` | ≤ 30 characters (Codex) | Codex, Cursor, Antigravity, Kimi, Muse |
+| `version` | semver `X.Y.Z`; **the only place the version is written** | every manifest, `package.json` |
+| `description` | ≤ 1024 characters | every manifest; Codex `longDescription` |
+| `shortDescription` | ≤ 30 characters (Codex) | Codex, Kimi |
+| `author` | `{name, email?, url?}` | every manifest; Codex `developerName` |
+| `homepage`, `repository` | `https://` URLs | manifests, `package.json`, Codex `websiteURL` |
+| `license`, `keywords` | SPDX id; string list | manifests (Pi adds `pi-package`) |
+| `icon` | path inside the repo | Claude `icon`, Codex `logo`/`composerIcon`, Cursor and Antigravity `logo` |
+| `category` | e.g. `Developer Tools` | Codex |
+| `harnesses` | one boolean per output group (below) | which files exist |
+| `agentPlugins`, `codex`, `claude`, `claudeMarketplace`, `cursor`, `antigravity`, `gemini`, `kimi`, `muse`, `packageJson` | optional objects | deep-merged into that one file (`codex` into `extensions["com.openai"]`); arrays are replaced, not merged |
+
+| `harnesses` key | Files |
+|---|---|
+| `agentPlugins` | `plugin.json`, `mcp.json` |
+| `claude` | `.claude-plugin/plugin.json`, `marketplace.json`, `.mcp.json` |
+| `cursor` | `.cursor-plugin/plugin.json` (and `.mcp.json`) |
+| `antigravity` | `.antigravity-plugin/plugin.json`, `mcp_config.json` |
+| `gemini` | `gemini-extension.json` |
+| `copilotExtras` | `com.github.copilot/agents/*.agent.md` |
+| `opencodeCatalog` | `skills/index.json` (needs `metadata.version` in every skill) |
+| `opencode` | `package.json` `main` = `.opencode/plugins/<name>.js` (must exist) |
+| `pi` | `package.json` `pi` key and `pi-package` keyword |
+| `kimi` | `.kimi-plugin/plugin.json` |
+| `muse` | `.muse-plugin/plugin.json`, `marketplace.json` |
+
+`package.json` is always written: it also carries the dev scripts.
+
+### `mcp/servers.json`
+
+```json
+{ "servers": {
+  "local":  { "type": "stdio", "command": "node", "args": ["{root}/mcp/server.js"], "env": { "CACHE": "{data}" } },
+  "remote": { "type": "http", "url": "https://example.com/mcp", "headers": {} }
+} }
+```
+
+- `command` is one bare token (Agent Plugins doesn't expand variables in it): put paths in `args`.
+- `{root}` and `{data}` become each harness's variables (see "Variables"). Gemini has no data
+  variable, so `{data}` is an error while `gemini` is on.
+- `http` servers become `streamable-http` (Agent Plugins), `http` (Claude), `httpUrl` (Gemini)
+  and `serverUrl` (Antigravity [U]).
+
+### Content checks
+
+- Skills: one folder per skill under `skills/`, each with `SKILL.md`; `name` equals the folder
+  and passes the name rule; `description` 1-1024 characters, starting "Use when"; no nested
+  `SKILL.md`; `metadata.version` while the opencode catalog is on.
+- Agents: frontmatter with `name` and `description`.
+- The icon exists; a warning if the repo folder name differs from `name`.
+
+## Name rule
+
+1-64 characters, `^[a-z0-9]+(-[a-z0-9]+)*$`: lowercase letters, digits and single hyphens. No
+periods (Antigravity forbids them). Not `claude`, and not starting `claude-`, `anthropic-` or
+`cc-plugin-` (Claude rejects these). The same rule applies to skill names.
+
+## The five format families
+
+| Family | Harnesses | What they read |
+|---|---|---|
+| **A. Agent Plugins 1.0** | Codex, Copilot CLI, VS Code, Cursor (skills + MCP only), Kiro, Qwen, Hermes, Devin, Antigravity (shadowed by its own file) | root `plugin.json` with `$schema`, `skills/<n>/SKILL.md`, root `mcp.json` |
+| **B. Claude layout** | Claude Code; also Copilot CLI (legacy), VS Code, Droid, Augment, Junie (marketplace), Devin, `npx skills`, Qwen (converts) | `.claude-plugin/plugin.json` + `marketplace.json`, components at the root |
+| **C. Own manifest file** | Cursor (full set), Antigravity, Gemini CLI, Qwen (native), Kimi Code, Muse | `.cursor-plugin/`, `.antigravity-plugin/`, `gemini-extension.json`, `qwen-extension.json`, `.kimi-plugin/`, `.muse-plugin/` |
+| **D. Code packages** | opencode, Pi, Cline, Amp, Hermes (native) | a package with its own entry point |
+| **E. Skills only** | `npx skills`, opencode HTTP skill catalog | `skills/`, `skills/index.json` |
+
+## Conflicts between harnesses, and how this layout resolves them
+
+| # | Conflict | Resolution |
+|---|---|---|
+| 1 | Copilot and VS Code read a root `plugin.json` **without** `$schema` as Copilot's legacy format. | The root `plugin.json` is always strict Agent Plugins 1.0. Copilot then ignores `.claude-plugin/`, so Copilot extras go in `com.github.copilot/` [T]. |
+| 2 | **MCP: four file names, several variable spellings.** Claude `.mcp.json`, Agent Plugins `mcp.json` (`$schema`, `type`), Antigravity `mcp_config.json`, Gemini inline. Cursor reads `mcp.json` but expands only `${CURSOR_PLUGIN_ROOT}` / `${CLAUDE_PLUGIN_ROOT}`. | One `mcp/servers.json`; the generator writes each file. `.cursor-plugin/plugin.json` points Cursor at `.mcp.json`. |
+| 3 | **`hooks/hooks.json` has several schemas**: Claude (also Augment, Junie, Droid), Cursor, Gemini (fixed path). | `hooks/hooks.json` is Claude's schema; Cursor's go in `hooks/hooks-cursor.json`, linked from its manifest (superpowers does the same). Gemini tolerates the Claude file; whether it runs it is [T]. |
+| 4 | **A root `hooks.json` is claimed by four schemas**: Agent Plugins 1.1 draft, Antigravity, Devin, Copilot legacy. | No root `hooks.json`. Antigravity and Devin hooks are unsupported until Agent Plugins 1.1 is final and the schemas are compared. |
+| 5 | **Root `AGENTS.md`**: Devin loads it as an always-on rule; Antigravity warns and ignores it; coding agents read it as dev instructions. | Decided (the user, 2026-11-27): keep dev instructions here and accept that Devin users get them. superpowers does the same. |
+| 6 | **Agents**: frontmatter differs (Claude `model: sonnet`, Antigravity `model: flash`, Copilot `*.agent.md`). | `agents/*.md` in Claude format; Copilot copies keep only `name` and `description`. Antigravity with Claude model names is [T]. |
+| 7 | **Commands**: Claude and Cursor read `commands/*.md`, Gemini `commands/*.toml`, Qwen both, Antigravity warns about `commands/`. | Prefer skills. `.md` and `.toml` commands coexist without clashing. |
+| 8 | **Icon fields**: Claude `icon`, Agent Plugins 1.1 `assets/icon.png`, Codex `logo` + `composerIcon`, Cursor, Antigravity (≥ 128 px) and Devin `logo`. | One `assets/icon.png` for all. |
+| 9 | **Cursor**: precedence between a root `plugin.json` and `.cursor-plugin/plugin.json` is undocumented. | [T]. If the root one wins, Cursor gets skills + MCP only. |
+| 10 | Claude's `skills` manifest path **adds** to `skills/`; Cursor's **replaces** it. | Never set `skills` in a manifest (Kimi's `./skills/` is the same folder). |
+| 11 | Claude doesn't load a plugin's root `CLAUDE.md`; `claude plugin validate` may warn. | Accept it: it's the dev-instruction file. |
+| 12 | **Codex discovers `hooks/hooks.json` by default** and would load the Claude-schema file. | The generator sets `extensions["com.openai"].hooks` to `{}`. Override it in `codex` to ship Codex hooks. |
+| 13 | **Codex: root `plugin.json` vs `.codex-plugin/plugin.json`.** Docs prefer the root form; superpowers uses `.codex-plugin/`. | Root form, per the docs [T]. |
+
+## Variables
+
+| Harness | Plugin root | Persistent data | Where they expand |
+|---|---|---|---|
+| Agent Plugins (Codex, Copilot, Qwen, Hermes, Devin, VS Code; Kiro [U]) | `${PLUGIN_ROOT}` | `${PLUGIN_DATA}` | MCP `args`, `env`, `cwd`; 1.1 hook `args`; also env vars |
+| Claude Code | `${CLAUDE_PLUGIN_ROOT}` | `${CLAUDE_PLUGIN_DATA}` | MCP, LSP, hooks, skill and agent bodies; `${user_config.KEY}` |
+| Cursor | `${CURSOR_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_ROOT}` | none | MCP `command`, `args`, `env`, `cwd` |
+| Antigravity | `${PLUGIN_ROOT}` | `${PLUGIN_DATA}` | MCP only; hooks run with the plugin root as cwd |
+| Gemini CLI, Qwen native | `${extensionPath}` | none | manifest, `hooks/hooks.json`; also `${workspacePath}`, `${/}` |
+| Factory Droid | `DROID_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` | `DROID_PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA` | bodies, MCP `command`, `args`, `url` |
+| Augment Auggie | `${AUGMENT_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_ROOT}` | none | hook commands |
+| Junie | `${JUNIE_EXTENSION_ROOT}`, `${CLAUDE_PLUGIN_ROOT}` | none | hooks |
+| Copilot CLI | `PLUGIN_ROOT` (+ `COPILOT_` and `CLAUDE_` aliases) | `PLUGIN_DATA` | stdio MCP only |
+
+Hook and MCP programs should find their files relative to themselves or from the environment,
+never from a hard-coded path.
+
+## Install commands
+
+| Harness | Install from this repo |
+|---|---|
+| Claude Code | `/plugin marketplace add <owner>/<repo>`, then `/plugin install <name>@<name>` |
+| Codex | `codex plugin marketplace add <owner>/<repo>` |
+| Copilot CLI | `copilot plugin install <owner>/<repo>` |
+| VS Code | setting `chat.plugins.marketplaces`: `"<owner>/<repo>"` |
+| Cursor | marketplace submission, or copy to `~/.cursor/plugins/local/<name>` |
+| Antigravity | `agy plugin install https://github.com/<owner>/<repo>` |
+| Gemini CLI | `gemini extensions install https://github.com/<owner>/<repo>`; gallery: repo topic `gemini-cli-extension` |
+| Qwen Code | `qwen extensions install <owner>/<repo>` |
+| Kiro | Powers panel > Add Custom Power > repo URL |
+| Factory Droid | `droid plugin marketplace add <owner>/<repo>`, `droid plugin install <name>@<name>` |
+| Augment Auggie | `auggie plugin marketplace add <owner>/<repo>` |
+| Junie CLI | `/extensions marketplace add <owner>/<repo>`, `/extensions install <name>` |
+| Devin | `devin plugins install <owner>/<repo>` |
+| Hermes | `hermes plugins install <owner>/<repo>` (installs disabled) |
+| Kimi Code | [U] |
+| Muse | [U] |
+| opencode | code: `opencode plugin add github:<owner>/<repo>`; skills only: add `https://raw.githubusercontent.com/<owner>/<repo>/main/skills/` to `skills` in `opencode.json` |
+| Pi | `pi install git:github.com/<owner>/<repo>@vX.Y.Z` |
+| Amp | `amp plugins add <url>` (code plugin) |
+| Cline | `cline plugin install <git-url>` (code plugin) |
+| `npx skills` | `npx skills add <owner>/<repo>` |
+
+## Checks
+
+`check.yml` runs on every push and pull request: `npm test`, `node scripts/build.ts --check`,
+`npm run typecheck`, and `claude plugin validate .` in both profiles (`--profile directory`
+adds the plugin-directory checks: README ≥ 40 words, licence, file sizes). Run the same before
+committing. No validator exists for Codex, Copilot, VS Code, Cursor, Gemini, Qwen, Kiro, Droid,
+Augment, Junie or Devin; `agy plugin validate` (Antigravity) and `hermes plugins validate` exist
+but aren't in CI yet (`TODO.md`).
+
+### Badges
+
+README badges are SVG files on the orphan branch `badges`, linked as
+`https://raw.githubusercontent.com/<owner>/<repo>/badges/<name>.svg`; no badge service is used
+(the user, 2026-11-28). On pushes to `main`, `check.yml`'s `badges` job (after `check`, even when
+it fails) writes one `name|label|message|color` line per badge and runs
+`bash scripts/badges.sh SPEC OUTDIR`, which renders them offline with the pinned npm
+`badge-maker` (shields.io's renderer). The job then force-pushes them as the branch's only
+commit. It is the only job with `contents: write` and never runs on pull requests. Badges:
+`check` (the `check` job's result), `tests` (from `npm test`'s `# pass` / `# fail` lines),
+`version` and `license` (from `plugin.config.json`). A plugin with other test suites adds their
+counts in the "Count tests" step. A new badge appears after the next push to `main`; GitHub's
+image proxy can show an old one for a few minutes.
+
+Actions are pinned to commit SHAs (version in a comment), with `permissions: contents: read`;
+pass event values to scripts through `env:`, never by `${{ }}` inside `run:`.
+
+## Commits, versions and releases
+
+- Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `perf:`, `test:`,
+  `chore:`/`ci:`/`build:`, optional scope, `!` or a `BREAKING CHANGE:` footer. git-cliff groups
+  the changelog by these.
+- Commit straight to `main` unless a change wants review on a branch.
+- The version lives only in `plugin.config.json`; bump it there and rebuild.
+- `CHANGELOG.md` is generated: `npx git-cliff@2.14.2 -o CHANGELOG.md`, never by hand.
+
+Releasing `vX.Y.Z`:
+
+1. Set `version` in `plugin.config.json`, run `node scripts/build.ts`.
+2. `npx git-cliff@2.14.2 --tag vX.Y.Z -o CHANGELOG.md`; commit everything as
+   `chore(release): vX.Y.Z` and push `main`.
+3. Tag the commit `vX.Y.Z` and push the tag (cloud agent sessions can't push tags: ask the
+   maintainer). `release.yml` publishes a GitHub Release with git-cliff's notes.
+4. If the plugin is listed in `rjstone/plugin-marketplace`, `notify-marketplace.yml` starts its
+   update job. It needs the variable `MARKETPLACE_APP_CLIENT_ID` and the secret
+   `MARKETPLACE_APP_PRIVATE_KEY` in this repo's Actions settings. Delete the workflow otherwise.
+
+Tags must be `vX.Y.Z` (the marketplace ignores other forms).
+
+## Checked against superpowers (obra/superpowers v7.0.2, 2026-11-03)
+
+superpowers ships one skills library to Claude Code, Codex, Cursor, Antigravity, Devin, Kimi
+Code, Muse, Hermes, Gemini CLI, opencode and Pi from one repo root:
+
+| File | What it shows |
+|---|---|
+| `.claude-plugin/plugin.json`, `marketplace.json` (`source: "./"`) | the Claude form; Copilot, VS Code, Droid, Augment and Junie use it too |
+| `.codex-plugin/plugin.json` | Codex legacy form: `skills`, `hooks: {}`, `interface` with `composerIcon` (SVG) and `logo` (PNG) |
+| `.agents/plugins/marketplace.json` | Codex catalog: `source: {source: "url", url: "./"}`, `policy`, `category` |
+| `.cursor-plugin/plugin.json` | `skills`, `hooks: "./hooks/hooks-cursor.json"` |
+| `.antigravity-plugin/plugin.json` | `displayName`, `logo`, `suggestedPrompts`; no hooks, MCP or agents |
+| `.devin-plugin/plugin.json` | Devin's own manifest (read before `.claude-plugin/`) |
+| `.kimi-plugin/plugin.json` | `skills`, `sessionStart: {skill}`, `skillInstructions`, `interface` |
+| `.muse-plugin/plugin.json`, `marketplace.json` | `schemaVersion: 1`, `capabilities.skills[]` by path, hooks as `{id, event, command[], timeoutMs}` |
+| `.hermes-plugin/plugin.yaml`, `__init__.py` | Hermes native plugin in a dot folder |
+| `gemini-extension.json` + `GEMINI.md` | name, description, version, `contextFileName` |
+| `package.json` + `index.js` + `.opencode/plugins/superpowers.js` | opencode via `main` and the directory form; one dependency-free JS file for V1 and V2 |
+| `package.json` `pi` key + `.pi/extensions/superpowers.ts` | Pi via `keywords: ["pi-package"]`, `pi.extensions`, `pi.skills` |
+| `hooks/hooks.json`, `hooks-cursor.json`, `run-hook.cmd` | Claude hooks with `${CLAUDE_PLUGIN_ROOT}` and a `powershell` variant; Cursor hooks with a relative command |
+| `.version-bump.json` | 12 files carry the version (this template generates them instead) |
+
+Not shown there: a root Agent Plugins `plugin.json`, `mcp.json`, agents, commands,
+`com.github.copilot/`, Kiro, native Qwen or Cline.
+
+## Harness reference (from the docs, 2026-11-27)
+
+### Agent Plugins 1.0 (agent-plugins.org; spec repo agentplugins/agent-plugins-spec)
+- `plugin.json`: `$schema` (required), `name` (required, 1-64, `a-z0-9-.`), `version`,
+  `description`, `author{name,email,url}`, `homepage`, `repository`, `license`, `keywords[]`,
+  `extensions{<reverse-domain>:{}}`. Closed schema. 1.1.0 draft adds `displayName`, root
+  `hooks.json`, `assets/icon.png`.
+- Fixed locations: `skills/<n>/SKILL.md` (no nesting), root `mcp.json` (`$schema` +
+  `mcpServers`, each with `type`: `stdio`, `streamable-http` or `sse`), client folders named by
+  namespace.
+
+### Claude Code (code.claude.com/docs/en/plugins/manifest-reference)
+- `.claude-plugin/plugin.json`: only `name` required; also `version`, `description`, `author`,
+  `license`, `keywords`, `icon`, `homepage`, `repository`, `userConfig`, `engines`,
+  `dependencies`, component overrides (`skills` adds; `commands`, `agents`, `outputStyles`,
+  `workflows` replace; `hooks`, `mcpServers`, `lspServers` merge). Paths start with `./`.
+- Defaults: `skills/`, `commands/*.md`, `agents/*.md`, `hooks/hooks.json`, `.mcp.json`,
+  `.lsp.json`, `output-styles/`, `workflows/*.js`, `themes/`, `monitors/monitors.json`, `bin/`.
+- Directory checks: README ≥ 40 words, licence, pinned `npx`/`uvx`, no binaries except images
+  and fonts, files < 256 KiB, ≤ 512 files.
+
+### OpenAI Codex (developers.openai.com/plugins/build/plugins)
+- Root Agent Plugins `plugin.json` preferred; `.codex-plugin/plugin.json` is the fallback.
+- `extensions["com.openai"]`: `interface{displayName ≤ 30, shortDescription ≤ 30,
+  longDescription, developerName, category, capabilities[], websiteURL, supportURL,
+  privacyPolicyURL, termsOfServiceURL, defaultPrompt, brandColor, composerIcon, logo}`, `apps`,
+  `hooks`, `onboardingSkill`.
+- Hooks (`hooks/hooks.json`) work only for desktop plugins, after the user trusts them.
+
+### GitHub Copilot CLI (docs.github.com, cli-plugin-reference)
+- Agent Plugins root `plugin.json` first; legacy lookup `.plugin/plugin.json`, `plugin.json`,
+  `.github/plugin/plugin.json`, `.claude-plugin/plugin.json`.
+- Extras in `com.github.copilot/`: `agents/*.agent.md`, `commands/`, `rules/`,
+  `hooks/hooks.json`, `lsp.json`.
+
+### VS Code agent plugins (code.visualstudio.com, agent-plugin-reference)
+- Detects Agent Plugins, Copilot, Claude and `.plugin/` formats; adds
+  `automations/*.automation.md`. Test a dev copy with the `chat.pluginLocations` setting.
+
+### Cursor (cursor.com/docs/reference/plugins)
+- `.cursor-plugin/plugin.json`: `name` required; `logo`, `rules`, `agents`, `skills`,
+  `commands` (replace discovery), `hooks`, `mcpServers`, `variables`. Defaults: `rules/` (`.md`,
+  `.mdc`), `agents/`, `skills/`, `commands/`, `hooks/hooks.json`, `mcp.json`.
+
+### Google Antigravity (antigravity.google/docs/plugins)
+- `.antigravity-plugin/plugin.json` beats a root `plugin.json`. `$schema`
+  `https://antigravity.google/schemas/v1/plugin.json`; `name` (no periods), `displayName`,
+  `description`, `version`, `logo`, `author` (all required for the marketplace),
+  `suggestedPrompts`, `skills` (adds folders), `disabled`, `extensions`.
+- `mcp_config.json`, `agents/<n>.md`, `rules/`, root `hooks.json`, `assets/`, `scripts/`.
+  Ignored with warnings: `.mcp.json`, `mcp.json`, root `AGENTS.md`/`GEMINI.md`,
+  `hooks/hooks.json`, `commands/`. Validator: `agy plugin validate [--strict]`.
+
+### Gemini CLI (geminicli.com/docs/extensions/reference)
+- `gemini-extension.json`: `name`, `version` (required), `description`, `mcpServers`,
+  `contextFileName` (default `GEMINI.md`), `excludeTools`, `migratedTo`, `settings[]`, `themes`.
+- `commands/*.toml` (`commands/a/b.toml` is `/a:b`), `skills/`, `agents/*.md`,
+  `hooks/hooks.json`, `policies/*.toml`. Replaced by Antigravity CLI for unpaid users on
+  2026-06-18.
+
+### Qwen Code (qwenlm.github.io/qwen-code-docs)
+- Loads Agent Plugins natively (skills + MCP only); converts Gemini extensions and Claude
+  plugins; native `qwen-extension.json` adds `channels`, `workflows`, `commands`, `agents`.
+
+### Kiro (kiro.dev/docs/powers)
+- Root Agent Plugins `plugin.json` (docs also require `version`, `description`, `author`,
+  `keywords`); legacy `POWER.md`. Only `skills/` and `mcp.json`.
+
+### Factory Droid (docs.factory.com/harness/plugins)
+- Reads `.claude-plugin/`; translates `agents/` to `droids/` and `.mcp.json` to `mcp.json`.
+  Installs only through a marketplace (bare folders are rejected).
+
+### Augment Auggie (docs.augmentcode.com/cli/plugins)
+- `.augment-plugin/` or `.claude-plugin/`; Claude layout for commands, agents, skills, hooks,
+  `.mcp.json`.
+
+### JetBrains Junie CLI (junie.jetbrains.com/docs/junie-cli-extensions.html)
+- Marketplace `.junie-extension/marketplace.json` or `.claude-plugin/marketplace.json`;
+  per-extension `extension.json` (undocumented); Claude-layout hooks.
+
+### Devin (docs.devin.ai/cli/extensibility/plugins/overview)
+- Lookup: `.devin-plugin/plugin.json`, `.claude-plugin/plugin.json`, root `plugin.json`. Loads
+  root `AGENTS.md` as an always-on rule, `rules/*.md`, `agents/`, root `hooks.json`, `.mcp.json`.
+
+### Hermes Agent (hermes-agent.nousresearch.com)
+- Native `plugin.yaml` + `__init__.py` `register(ctx)`; also loads Agent Plugins packages
+  (skills + `mcp.json`), installed disabled. Validator: `hermes plugins validate`.
+
+### Kimi Code and Muse
+- Known only from superpowers (above); docs not read yet (`TODO.md`).
+
+### opencode v2 (opencode.ai/docs/build/plugins)
+- npm package; `package.json` `exports` (`.`/`./server`, `./tui`, `./gui-experimental`,
+  `./rpc`) or `main`; everything registers in code in `setup(ctx)`. HTTP skill catalog:
+  `index.json` = `{"skills":[{"name","version","files":[]}]}`. Plugin authoring:
+  `rjstone/opencode-plugin-template`.
+
+### Pi (earendil-works/pi, docs/packages.md)
+- `package.json` with `keywords: ["pi-package"]` and optional `pi{extensions, skills, prompts,
+  themes}`; without it, conventional `extensions/`, `skills/`, `prompts/`, `themes/`. Host
+  packages go in `peerDependencies`.
+
+### Cline (docs.cline.bot/customization/plugins)
+- `package.json` `cline.plugins[{paths, capabilities}]`; the entry exports an `AgentPlugin`
+  with `setup(api, ctx)`. SDK and CLI only, not the IDE extensions.
+
+### Amp (ampcode.com/docs/customize/plugins)
+- `<name>/index.ts` exporting `default function (amp: PluginAPI)`; skills only through
+  `amp.registerSkill({path})`.
+
+### npx skills (vercel-labs/skills)
+- Finds a root `SKILL.md`, then `skills/` (and `.curated`, `.experimental`, `.system`) up to 3
+  levels, then about 50 agent skill folders; also reads `.claude-plugin/plugin.json` and
+  `marketplace.json`. Frontmatter (Agent Skills spec): `name` (= folder, 1-64), `description`
+  (1-1024), optional `license`, `compatibility`, `metadata`, `allowed-tools`.

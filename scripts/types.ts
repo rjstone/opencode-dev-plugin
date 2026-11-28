@@ -1,0 +1,140 @@
+// Shape of plugin.config.json, the single source of every generated manifest.
+// Erasable TypeScript only (no enum, namespace or parameter properties): Node runs it directly.
+
+export const HARNESSES = [
+  'agentPlugins', // root plugin.json + mcp.json (Codex, Copilot, VS Code, Cursor, Kiro, Qwen, Hermes, Devin)
+  'claude', // .claude-plugin/plugin.json + marketplace.json, .mcp.json
+  'cursor', // .cursor-plugin/plugin.json
+  'antigravity', // .antigravity-plugin/plugin.json + mcp_config.json
+  'gemini', // gemini-extension.json
+  'copilotExtras', // com.github.copilot/agents/*.agent.md
+  'opencodeCatalog', // skills/index.json
+  'opencode', // package.json "main" -> .opencode/plugins/<name>.js
+  'pi', // package.json "pi" key + "pi-package" keyword
+  'kimi', // .kimi-plugin/plugin.json
+  'muse', // .muse-plugin/plugin.json + marketplace.json
+] as const;
+
+export type Harness = (typeof HARNESSES)[number];
+
+export interface Author {
+  name: string;
+  email?: string;
+  url?: string;
+}
+
+export interface Config {
+  name: string;
+  displayName: string;
+  version: string;
+  description: string;
+  shortDescription: string;
+  author: Author;
+  homepage?: string;
+  repository?: string;
+  license: string;
+  keywords: string[];
+  icon: string;
+  category: string;
+  harnesses: Record<Harness, boolean>;
+  // Per-harness extras, merged (deeply) into that harness's manifest only.
+  agentPlugins?: Record<string, unknown>;
+  codex?: Record<string, unknown>; // merged into plugin.json extensions["com.openai"]
+  claude?: Record<string, unknown>;
+  claudeMarketplace?: Record<string, unknown>;
+  cursor?: Record<string, unknown>;
+  antigravity?: Record<string, unknown>;
+  gemini?: Record<string, unknown>;
+  kimi?: Record<string, unknown>;
+  muse?: Record<string, unknown>;
+  packageJson?: Record<string, unknown>;
+}
+
+// mcp/servers.json: one neutral list; {root} and {data} become each harness's variables.
+export interface StdioServer {
+  type: 'stdio';
+  command: string;
+  args?: string[];
+  env?: Record<string, string>;
+  cwd?: string;
+}
+
+export interface HttpServer {
+  type: 'http';
+  url: string;
+  headers?: Record<string, string>;
+}
+
+export type McpServer = StdioServer | HttpServer;
+
+export interface McpSource {
+  servers: Record<string, McpServer>;
+}
+
+// The name every harness accepts: Agent Plugins allows periods, Antigravity doesn't; Claude
+// reserves some prefixes; Gemini and Qwen expect it to match the folder name.
+export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const RESERVED_PREFIXES = ['claude-', 'anthropic-', 'cc-plugin-'];
+
+export function nameProblem(name: unknown): string | undefined {
+  if (typeof name !== 'string' || name.length === 0) return 'must be a non-empty string';
+  if (name.length > 64) return 'must be at most 64 characters';
+  if (!NAME_RE.test(name)) return 'must be lowercase letters, digits and single hyphens';
+  if (name === 'claude' || RESERVED_PREFIXES.some((p) => name.startsWith(p))) {
+    return `must not be "claude" or start with ${RESERVED_PREFIXES.join(', ')} (Claude reserves them)`;
+  }
+  return undefined;
+}
+
+const SEMVER_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+// Returns a list of problems; empty means the config is usable.
+export function validateConfig(raw: unknown): string[] {
+  const errors: string[] = [];
+  if (!isObject(raw)) return ['plugin.config.json must be a JSON object'];
+  const c = raw;
+  const p = nameProblem(c.name);
+  if (p) errors.push(`name ${p}`);
+  const str = (key: string, max?: number) => {
+    const v = c[key];
+    if (typeof v !== 'string' || v.trim() === '') errors.push(`${key} must be a non-empty string`);
+    else if (max !== undefined && v.length > max) errors.push(`${key} must be at most ${max} characters`);
+  };
+  str('displayName', 30); // Codex interface.displayName limit
+  str('shortDescription', 30); // Codex interface.shortDescription limit
+  str('description', 1024); // Copilot legacy limit; the smallest
+  str('license');
+  str('icon');
+  str('category');
+  if (typeof c.version !== 'string' || !SEMVER_RE.test(c.version)) errors.push('version must be semver X.Y.Z');
+  if (!isObject(c.author) || typeof c.author.name !== 'string' || c.author.name === '') {
+    errors.push('author.name is required');
+  }
+  if (!Array.isArray(c.keywords) || c.keywords.some((k) => typeof k !== 'string')) {
+    errors.push('keywords must be an array of strings');
+  }
+  for (const key of ['homepage', 'repository']) {
+    const v = c[key];
+    if (v !== undefined && (typeof v !== 'string' || !v.startsWith('https://'))) {
+      errors.push(`${key} must be an https:// URL`);
+    }
+  }
+  if (typeof c.icon === 'string' && (c.icon.startsWith('/') || c.icon.includes('..'))) {
+    errors.push('icon must be a path inside the repo');
+  }
+  if (!isObject(c.harnesses)) {
+    errors.push('harnesses must be an object');
+  } else {
+    for (const h of HARNESSES) {
+      if (typeof c.harnesses[h] !== 'boolean') errors.push(`harnesses.${h} must be true or false`);
+    }
+    for (const k of Object.keys(c.harnesses)) {
+      if (!(HARNESSES as readonly string[]).includes(k)) errors.push(`harnesses.${k} is not a known harness`);
+    }
+  }
+  return errors;
+}

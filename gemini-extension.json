@@ -1,0 +1,5 @@
+{
+  "name": "harness-plugin-template",
+  "version": "0.1.0",
+  "description": "Template for one coding-agent plugin that installs into Claude Code, Codex, Copilot, Cursor, Antigravity, Gemini CLI, opencode, Pi and other harnesses, and through npx skills."
+}

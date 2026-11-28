@@ -1,0 +1,14 @@
+{
+  "name": "harness-plugin-template",
+  "owner": {
+    "name": "rjstone"
+  },
+  "description": "Single-plugin marketplace for harness-plugin-template. The plugin is the repository root.",
+  "plugins": [
+    {
+      "name": "harness-plugin-template",
+      "source": "./",
+      "description": "Template for one coding-agent plugin that installs into Claude Code, Codex, Copilot, Cursor, Antigravity, Gemini CLI, opencode, Pi and other harnesses, and through npx skills."
+    }
+  ]
+}
