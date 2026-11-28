@@ -34,8 +34,10 @@ applies. It ships four skills for opencode v2, moved here with their history fro
   the page `X.md` they supplement. Maintenance details are in the skill's `MAINTAINING.md`.
 - `opencode-cli` - opencode v2 CLI docs (commands, `cli.json`, keybinds, themes, web UI, ACP)
   cached the same way, with its own refresh script copy and `ERRATA.md`.
-- `opencode-api` - the server's published OpenAPI spec cached in `references/openapi.json`,
-  searched with `scripts/api_lookup.py` (too large to read whole).
+- `opencode-api` - the server's published OpenAPI spec, searched with `scripts/api_lookup.py`
+  (too large to read whole). Not shipped (about 1 MB, over the Claude plugin directory's 256 KiB
+  file limit): `scripts/fetch_spec.py` downloads it into a per-user cache on first use and
+  re-checks it weekly (the user, 2026-11-28).
 - `opencode-console` - OpenCode Console docs cached like `opencode-cli`, with every dollar
   amount except `$0` replaced by `[check-api]` at download; `SKILL.md` says how to look prices
   up live. Our own `CLI.md` and `API.md` sit beside `SKILL.md`, not in `references/`.

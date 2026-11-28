@@ -1,12 +1,12 @@
 ---
 name: opencode-api
 description: Use when calling or scripting the opencode server's HTTP API - sessions, prompts, messages, the event stream, PTYs and shells, files, MCP, config, permissions, worktrees, integrations - with curl, opencode api or another HTTP client, when reading the server's OpenAPI spec, or when unsure whether an opencode endpoint is v1 (/session, /event, /global/...) or v2 (/api/...).
-compatibility: Refreshing references/openapi.json (scripts/refresh_references.py) needs network access to opencode.ai; calls need a running opencode server.
+compatibility: The first lookup downloads the OpenAPI spec (about 1 MB) from opencode.ai into a per-user cache, so it needs network access once; calls need a running opencode server.
 license: MIT
 metadata:
   author: Robert Stone
   source: https://github.com/rjstone/opencode-dev-plugin
-  version: "0.2.2"
+  version: "0.3.0"
 ---
 
 # opencode server API (v2)
@@ -17,8 +17,12 @@ opencode v2 moved every server route under `/api/` (`POST /api/session`,
 `GET /api/event`, `GET /api/info`), so the v1 routes you remember (`/session`,
 `/event`, `/global/health`, `/doc`) are probably wrong. **Do not write opencode
 API calls from memory.** Look each one up in the cached OpenAPI spec,
-`references/openapi.json` (~880 KB, 170 operations): search it with the script
-instead of reading it.
+opencode OpenAPI spec (about 1 MB, 170+ operations): search it with the script
+instead of reading it. The first run downloads the spec into a per-user
+cache (`$XDG_CACHE_HOME/opencode-dev-plugin/opencode-api/`, default
+`~/.cache/...`) and re-checks it weekly; offline, it uses the cached copy.
+No network at all? Download https://opencode.ai/docs/openapi.json yourself
+and add `--spec <file>` to each command.
 
 ```bash
 python scripts/api_lookup.py --tags                  # areas and operation counts
@@ -49,7 +53,7 @@ disagree, `ERRATA.md` wins.
   cheap first call to check the connection.
 - The running server does not serve its own spec (no route for it; v1's
   `/doc` is gone, checked 2026-11-08). The published copy is
-  https://opencode.ai/docs/openapi.json, cached here.
+  https://opencode.ai/docs/openapi.json, which `api_lookup.py` downloads.
 - Events: `GET /api/event` (`event.subscribe`) is a `text/event-stream`;
   filter with the `types` query parameter. It is volatile: a slow reader is
   dropped, and events during a disconnect are lost.
@@ -76,9 +80,10 @@ disagree, `ERRATA.md` wins.
 
 ## Keeping it current
 
-- `references/openapi.json` is a verbatim copy; **never edit it**. Refresh with
-  `python scripts/refresh_references.py` (`--check` reports staleness without
-  writing). The docs page https://opencode.ai/docs/api/ is generated from the
+- The cached spec is a verbatim download; **never edit it**. Re-check it now
+  with `python scripts/api_lookup.py --refresh --tags`, or
+  `python scripts/fetch_spec.py` (`--check` reports staleness without
+  writing, `--dir` picks another folder). The docs page https://opencode.ai/docs/api/ is generated from the
   same file.
 - Found a mistake (the spec contradicts the running server)? Add an entry to
   `ERRATA.md` with the request, the response and the date.

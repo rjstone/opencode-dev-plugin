@@ -1,6 +1,6 @@
 # Errata: mistakes in the cached opencode OpenAPI spec
 
-`references/openapi.json` is overwritten by `scripts/refresh_references.py`;
+The downloaded spec is overwritten by `scripts/fetch_spec.py`;
 corrections live here instead. When a refresh changes the spec, the script
 prints `re-check errata: <ids>`: re-verify each, then update or delete it.
 

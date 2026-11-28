@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Refresh references/openapi.json, the opencode server's OpenAPI spec.
+"""Download the opencode server's OpenAPI spec into a local cache.
 
-The docs' API section (https://opencode.ai/docs/api/) is generated from this
-file. Fetched with If-None-Match, so an unchanged spec costs a 304; stored
-verbatim with LF line endings; references/manifest.json records url, etag
-and sha256.
+The spec is published at https://opencode.ai/docs/openapi.json (the docs' API
+section is generated from it; a running server does not serve it). It is
+too large to ship with the skill, so it is cached per user, by default in
+$XDG_CACHE_HOME/opencode-dev-plugin/opencode-api/ (~/.cache/... when unset).
+Fetched with If-None-Match, so an unchanged spec costs a 304; stored
+verbatim with LF line endings; manifest.json beside it records url, etag
+and sha256. api_lookup.py calls this by itself when the copy is missing or
+old.
 
-    python refresh_references.py            # download if changed
-    python refresh_references.py --check    # no writes; exit 1 if stale
-    python refresh_references.py --force    # ignore the ETag
+    python scripts/fetch_spec.py            # download if changed
+    python scripts/fetch_spec.py --check    # no writes; exit 1 if stale
+    python scripts/fetch_spec.py --force    # ignore the ETag
+    python scripts/fetch_spec.py --dir D    # use folder D instead of the cache
 
 Exit codes: 0 ok / up to date, 1 stale (--check), 2 network or format error.
 Standard library only.
@@ -28,6 +33,11 @@ PAGE_URL = "https://opencode.ai/docs/api/"
 FILE = "openapi.json"
 USER_AGENT = "opencode-docs-refresh/1"
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def cache_dir():
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    return os.path.join(base, "opencode-dev-plugin", "opencode-api")
 
 
 class FetchError(Exception):
@@ -70,8 +80,10 @@ def errata_ids(text):
     return ids
 
 
-def refresh(skill_dir, fetch=http_fetch, check=False, force=False, today=None):
-    refs = os.path.join(skill_dir, "references")
+def refresh(dest_dir=None, fetch=http_fetch, check=False, force=False, today=None, out=None):
+    """Fetch the spec into dest_dir (default: cache_dir()). Exit-code style result."""
+    out = out or sys.stdout
+    refs = dest_dir or cache_dir()
     manifest_path = os.path.join(refs, "manifest.json")
     try:
         with open(manifest_path, encoding="utf-8") as f:
@@ -88,7 +100,9 @@ def refresh(skill_dir, fetch=http_fetch, check=False, force=False, today=None):
     try:
         status, body, new_etag = fetch(SPEC_URL, etag)
         if status == 304:
-            print("unchanged: %s (304)" % FILE)
+            print("unchanged: %s (304)" % FILE, file=out)
+            if not check:
+                os.utime(manifest_path)  # records when it was last checked
             return 0
         text = normalize(body)
         try:
@@ -98,23 +112,23 @@ def refresh(skill_dir, fetch=http_fetch, check=False, force=False, today=None):
         if not str(spec.get("openapi", "")).startswith("3."):
             raise FetchError("%s: not an OpenAPI 3 document" % SPEC_URL)
     except FetchError as e:
-        print("error: %s" % e)
+        print("error: %s" % e, file=out)
         return 2
     changed = on_disk is None or sha256(on_disk) != sha256(text)
     if not changed:
-        print("unchanged: %s (same content)" % FILE)
+        print("unchanged: %s (same content)" % FILE, file=out)
         if check:
             return 0
     else:
         print("%s: %s (%d paths, info.version %s)" % ("new" if on_disk is None else "updated", FILE,
-                                                       len(spec.get("paths", {})), spec.get("info", {}).get("version")))
+                                                       len(spec.get("paths", {})), spec.get("info", {}).get("version")), file=out)
         try:
-            with open(os.path.join(skill_dir, "ERRATA.md"), encoding="utf-8") as f:
+            with open(os.path.join(SKILL_DIR, "ERRATA.md"), encoding="utf-8") as f:
                 ids = errata_ids(f.read())
         except FileNotFoundError:
             ids = []
         if ids:
-            print("  re-check errata: %s" % ", ".join(ids))
+            print("  re-check errata: %s" % ", ".join(ids), file=out)
         if check:
             return 1
     os.makedirs(refs, exist_ok=True)
@@ -133,8 +147,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--check", action="store_true", help="no writes; exit 1 if stale")
     p.add_argument("--force", action="store_true", help="ignore the stored ETag")
+    p.add_argument("--dir", help="folder to keep the spec in (default: %s)" % cache_dir())
     a = p.parse_args(argv)
-    return refresh(SKILL_DIR, check=a.check, force=a.force)
+    return refresh(a.dir, check=a.check, force=a.force)
 
 
 if __name__ == "__main__":

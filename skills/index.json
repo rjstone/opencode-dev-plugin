@@ -2,14 +2,12 @@
   "skills": [
     {
       "name": "opencode-api",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "files": [
         "ERRATA.md",
         "SKILL.md",
-        "references/manifest.json",
-        "references/openapi.json",
         "scripts/api_lookup.py",
-        "scripts/refresh_references.py"
+        "scripts/fetch_spec.py"
       ]
     },
     {

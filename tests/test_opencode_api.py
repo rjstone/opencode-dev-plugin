@@ -1,5 +1,5 @@
 """Tests for skills/opencode-api: api_lookup.py (offline, fixture spec),
-refresh_references.py (fake fetcher) and the committed openapi.json.
+fetch_spec.py (fake fetcher) and the cache logic in api_lookup.ensure_spec.
 Run from the repo root: python3 -m unittest discover -s tests -v
 """
 import hashlib
@@ -10,8 +10,9 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _select import selected  # noqa: E402
@@ -31,7 +32,7 @@ def load(name):
 
 
 lookup = load("api_lookup")
-refresh = load("refresh_references")
+refresh = load("fetch_spec")
 
 SPEC = {
     "openapi": "3.1.0", "info": {"title": "opencode HttpApi", "version": "0.0.1"},
@@ -170,7 +171,7 @@ class TestRefresh(unittest.TestCase):
         self.assertEqual(self.run_refresh(self.fetch(changed), check=True)[0], 1)
         code, out = self.run_refresh(self.fetch(changed))
         self.assertIn("updated", out)
-        with open(os.path.join(self.dir, "references", "openapi.json"), encoding="utf-8") as f:
+        with open(os.path.join(self.dir, "openapi.json"), encoding="utf-8") as f:
             self.assertEqual(json.load(f)["info"]["version"], "0.0.2")
 
     def test_rejects_non_openapi(self):
@@ -179,23 +180,61 @@ class TestRefresh(unittest.TestCase):
 
     def test_hand_edit_is_restored(self):
         self.run_refresh(self.fetch(self.body))
-        with open(os.path.join(self.dir, "references", "openapi.json"), "a") as f:
+        with open(os.path.join(self.dir, "openapi.json"), "a") as f:
             f.write(" ")
         self.assertEqual(self.run_refresh(self.fetch(self.body), check=True)[0], 1)
 
 
-class TestCommittedTree(unittest.TestCase):
-    def test_spec_matches_manifest(self):
-        refs = os.path.join(SKILL_DIR, "references")
-        with open(os.path.join(refs, "manifest.json"), encoding="utf-8") as f:
-            m = json.load(f)
-        with open(os.path.join(refs, "openapi.json"), encoding="utf-8", newline="") as f:
-            text = f.read().replace("\r\n", "\n")
-        self.assertEqual(hashlib.sha256(text.encode("utf-8")).hexdigest(), m["sha256"],
-                         "openapi.json differs from the downloaded copy - never hand-edit references/")
-        spec = json.loads(text)
-        self.assertTrue(spec["openapi"].startswith("3."))
-        self.assertTrue(all(p.startswith(("/api/", "/auth/")) for p in spec["paths"]))
+class TestEnsureSpec(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.body = json.dumps(SPEC)
+        self.calls = 0
+
+    def ok(self, url, etag):
+        self.calls += 1
+        return (304, None, etag) if etag == '"t"' else (200, self.body, '"t"')
+
+    def offline(self, url, etag):
+        self.calls += 1
+        raise lookup.fetch_spec.FetchError("offline")
+
+    def ensure(self, fetch, **kw):
+        with redirect_stderr(io.StringIO()) as err:
+            path = lookup.ensure_spec(self.dir, fetch, **kw)
+        return path, err.getvalue()
+
+    def test_downloads_when_missing_then_uses_cache(self):
+        path, err = self.ensure(self.ok)
+        self.assertEqual(path, os.path.join(self.dir, "openapi.json"))
+        self.assertIn("Downloading", err)
+        self.ensure(self.ok)
+        self.assertEqual(self.calls, 1)  # fresh copy: no second request
+
+    def test_old_copy_is_rechecked(self):
+        self.ensure(self.ok)
+        path, _ = self.ensure(self.ok, now=time.time() + 8 * 86400)
+        self.assertEqual(self.calls, 2)
+        self.assertTrue(os.path.exists(path))
+
+    def test_offline_uses_old_copy_with_warning(self):
+        self.ensure(self.ok)
+        path, err = self.ensure(self.offline, refresh=True)
+        self.assertTrue(path and os.path.exists(path))
+        self.assertIn("warning", err)
+
+    def test_offline_without_copy_explains(self):
+        path, err = self.ensure(self.offline)
+        self.assertIsNone(path)
+        self.assertIn(refresh.SPEC_URL, err)
+        self.assertIn("--spec", err)
+
+
+class TestShippedTree(unittest.TestCase):
+    def test_spec_is_not_shipped(self):
+        self.assertFalse(os.path.exists(os.path.join(SKILL_DIR, "references", "openapi.json")),
+                         "the spec is downloaded at run time (fetch_spec.py), not committed")
 
 
 if __name__ == "__main__":

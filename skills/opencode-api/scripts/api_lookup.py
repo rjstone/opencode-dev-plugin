@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Search the cached opencode server OpenAPI spec (references/openapi.json)
-without reading all of it.
+"""Search the opencode server OpenAPI spec without reading all of it.
+
+The spec is downloaded on first use (scripts/fetch_spec.py) into a per-user
+cache and re-checked when older than 7 days; offline, an older copy is used
+with a warning. --spec PATH uses a local copy instead, --refresh checks now.
 
     python scripts/api_lookup.py --tags                  # tags with operation counts
     python scripts/api_lookup.py --list session          # operations by tag or path/id substring
@@ -11,15 +14,20 @@ without reading all of it.
     python scripts/api_lookup.py --grep "server info"    # words in ids, paths, summaries
 
 Paths are relative to this skill's folder. --depth N limits $ref expansion
-(default 3). Exit 2 when nothing matches. Standard library only.
+(default 3). Exit 2 when nothing matches, 3 when no spec is available.
+Standard library only.
 """
 import argparse
 import difflib
 import json
 import os
 import sys
+import time
 
-SPEC_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "references", "openapi.json")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fetch_spec  # noqa: E402
+
+MAX_AGE_DAYS = 7
 METHODS = ("get", "post", "put", "patch", "delete")
 
 
@@ -134,6 +142,30 @@ def show_op(spec, method, path, op, depth):
     print("curl: " + curl_example(method, path, params, body))
 
 
+def ensure_spec(dest_dir=None, fetch=fetch_spec.http_fetch, refresh=False, now=None):
+    """Path to a usable cached spec, fetching it when missing or old; None if there is none."""
+    d = dest_dir or fetch_spec.cache_dir()
+    path = os.path.join(d, fetch_spec.FILE)
+    manifest = os.path.join(d, "manifest.json")
+    have = os.path.exists(path)
+    try:
+        age = (now or time.time()) - os.path.getmtime(manifest)
+    except OSError:
+        age = None
+    if have and not refresh and age is not None and age < MAX_AGE_DAYS * 86400:
+        return path
+    if not have:
+        print("Downloading the opencode OpenAPI spec (about 1 MB) to %s ..." % d, file=sys.stderr)
+    code = fetch_spec.refresh(d, fetch, out=sys.stderr)
+    if code == 0 or (have and os.path.exists(path)):
+        if code:
+            print("warning: could not re-check the spec; using the copy in %s" % d, file=sys.stderr)
+        return path
+    print("No OpenAPI spec available. Download %s and pass --spec <file>, "
+          "or allow network access to opencode.ai." % fetch_spec.SPEC_URL, file=sys.stderr)
+    return None
+
+
 def main(argv=None, spec=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
@@ -143,10 +175,14 @@ def main(argv=None, spec=None):
     g.add_argument("--schema", metavar="NAME")
     g.add_argument("--grep", metavar="WORDS")
     ap.add_argument("--depth", type=int, default=3)
-    ap.add_argument("--spec", default=SPEC_PATH, help=argparse.SUPPRESS)
+    ap.add_argument("--spec", help="a local openapi.json instead of the cached download")
+    ap.add_argument("--refresh", action="store_true", help="re-check the cached spec now")
     a = ap.parse_args(argv)
     if spec is None:
-        with open(a.spec, encoding="utf-8") as f:
+        path = a.spec or ensure_spec(refresh=a.refresh)
+        if path is None:
+            return 3
+        with open(path, encoding="utf-8") as f:
             spec = json.load(f)
     ops = list(operations(spec))
 

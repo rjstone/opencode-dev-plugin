@@ -6,11 +6,6 @@
 # rules to one file so a new gap still fails CI. Format: upstream
 # docs/SUPPRESSION.md.
 version: 2
-rules:
-  - id: "AE1"
-    path: "SKILL.md"
-    message: "*references/openapi.json (partial)*"
-    reason: "Coverage gap: SkillSpector's bounded static parser (tool-misuse analyzer) stops on long expressions in this file; scanner limit, not a finding in the file (vendored OpenAPI spec)"
-  - id: "AS2"
-    path: "references/openapi.json"
-    reason: "Vendored upstream docs (references/ is downloaded, never hand-edited): the opencode server's /mcp endpoint description 'List MCP servers', not an access to MCP config"
+# The two rules for the shipped references/openapi.json were dropped when the
+# spec moved to a run-time download (2026-11-28).
+rules: []

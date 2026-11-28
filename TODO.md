@@ -67,9 +67,6 @@ Settled by superpowers (no test needed):
 - [ ] SkillSpector CI: `.skillspector/<skill>.yaml` baselines came over from `rjstone/agent-skills`,
   but this repo has no SkillSpector workflow yet. Port `skillspector.yml` and
   `scripts/skillspector_ci.py` from there, or run the scan by hand before releases.
-- [ ] `skills/opencode-api/references/openapi.json` is about 930 KiB. The Claude plugin directory
-  limits files to 256 KiB (the local `--profile directory` check doesn't flag it). Decide before
-  submitting there: split it, compress it, or fetch it at refresh time only.
 - [ ] Tag the first release `v0.1.0` (the maintainer: cloud sessions can't push tags), then add
   the plugin to `rjstone/plugin-marketplace`.
 - [ ] `opencode-console`: still missing upstream (checked 2026-11-08, still true 2026-11-22): a
