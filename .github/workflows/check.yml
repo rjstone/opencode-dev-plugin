@@ -9,3 +9,5 @@ jobs:
     permissions:
       contents: write   # for the nested badges job; the nested check job lowers it to read
     uses: rjstone/plugin-ci/.github/workflows/check.yml@main
+    with:
+      template-repo: rjstone/harness-plugin-template   # drift report; see AGENTS.md
