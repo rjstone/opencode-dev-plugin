@@ -18,6 +18,7 @@ const FIXED_OUTPUTS: Record<string, Harness | 'always'> = {
   'mcp.json': 'agentPlugins',
   '.claude-plugin/plugin.json': 'claude',
   '.claude-plugin/marketplace.json': 'claude',
+  '.claude-plugin/icon.png': 'claude',
   '.mcp.json': 'claude',
   '.cursor-plugin/plugin.json': 'cursor',
   '.antigravity-plugin/plugin.json': 'antigravity',
@@ -39,7 +40,7 @@ export interface Skill {
 }
 
 export interface Plan {
-  files: Map<string, string>; // repo-relative POSIX path -> content
+  files: Map<string, string | Buffer>; // repo-relative POSIX path -> content (Buffer for binary copies)
   errors: string[];
   warnings: string[];
 }
@@ -204,7 +205,7 @@ function copilotAgents(root: string, errors: string[]): Map<string, string> {
 // --- The plan ---------------------------------------------------------------------------------
 
 export function plan(root: string, configPath = join(root, 'plugin.config.json')): Plan {
-  const files = new Map<string, string>();
+  const files = new Map<string, string | Buffer>();
   const errors: string[] = [];
   const warnings: string[] = [];
   let raw: unknown;
@@ -256,7 +257,12 @@ export function plan(root: string, configPath = join(root, 'plugin.config.json')
     if (mcp) files.set('mcp.json', json({ $schema: AP_MCP_SCHEMA, mcpServers: mcpServers(mcp, 'agentPlugins', errors) }));
   }
   if (on.claude) {
-    files.set('.claude-plugin/plugin.json', json(merge({ ...common, icon }, c.claude)));
+    // No `icon` key: Claude Code finds .claude-plugin/icon.png by itself, and the claude.ai
+    // marketplace sync (Agent SDK) warns about `icon` as an unknown key and strips it.
+    files.set('.claude-plugin/plugin.json', json(merge(common, c.claude)));
+    if (c.icon !== '.claude-plugin/icon.png' && exists(c.icon)) {
+      files.set('.claude-plugin/icon.png', readFileSync(join(root, c.icon)));
+    }
     files.set('.claude-plugin/marketplace.json', json(merge({
       name: c.name,
       owner: clean({ name: c.author.name, email: c.author.email }),
@@ -364,7 +370,9 @@ export function diff(root: string, p: Plan): Diff {
   for (const [path, content] of p.files) {
     const full = join(root, path);
     if (!existsSync(full)) d.missing.push(path);
-    else if (readFileSync(full, 'utf8') !== content) d.stale.push(path);
+    else if (typeof content === 'string' ? readFileSync(full, 'utf8') !== content : !readFileSync(full).equals(content)) {
+      d.stale.push(path);
+    }
   }
   for (const path of ownedOnDisk(root)) if (!p.files.has(path)) d.leftover.push(path);
   return d;
@@ -374,7 +382,7 @@ export function write(root: string, p: Plan): Diff {
   const d = diff(root, p);
   for (const path of [...d.missing, ...d.stale]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), p.files.get(path) as string);
+    writeFileSync(join(root, path), p.files.get(path) as string | Buffer);
   }
   for (const path of d.leftover) rmSync(join(root, path));
   return d;

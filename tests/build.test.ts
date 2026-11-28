@@ -62,6 +62,20 @@ test('writes every enabled manifest, then --check is clean', () => {
   assert.deepEqual(pkg.pi, { skills: ['./skills'] });
 });
 
+test('copies the icon into .claude-plugin/ and leaves the icon key out of the Claude manifest', () => {
+  const root = fixture();
+  write(root, plan(root));
+  assert.equal(readFileSync(join(root, '.claude-plugin/icon.png'), 'utf8'), 'png');
+  assert.equal('icon' in read(root, '.claude-plugin/plugin.json'), false);
+  put(root, 'assets/icon.png', 'new');
+  assert.deepEqual(diff(root, plan(root)).stale, ['.claude-plugin/icon.png']);
+  write(root, plan(root));
+  assert.equal(readFileSync(join(root, '.claude-plugin/icon.png'), 'utf8'), 'new');
+  put(root, 'plugin.config.json', JSON.stringify(config({ harnesses: { ...config().harnesses, claude: false } })));
+  write(root, plan(root));
+  assert.equal(existsSync(join(root, '.claude-plugin/icon.png')), false);
+});
+
 test('the opencode catalog leaves out Python caches, so running tests cannot make it stale', () => {
   const root = fixture();
   put(root, 'skills/hello/scripts/x.py', 'pass\n');

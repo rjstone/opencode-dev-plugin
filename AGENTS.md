@@ -119,7 +119,8 @@ the plugin uses it; **doc** = described here only, not in the template.
 │   └── <server code>             opt
 ├── assets/icon.png               core
 ├── .claude-plugin/
-│   ├── plugin.json               gen   Claude Code manifest
+│   ├── plugin.json               gen   Claude Code manifest (no `icon` key: see conflict 8)
+│   ├── icon.png                  gen   copy of assets/icon.png (Claude finds it here)
 │   └── marketplace.json          gen   one-plugin marketplace, source "./" (Claude, Copilot, Droid,
 │                                       Augment, Junie; Codex reads it as a legacy location)
 ├── .mcp.json                     gen   Claude-format MCP (${CLAUDE_PLUGIN_ROOT}); Cursor, Droid, Augment, Devin read it
@@ -200,7 +201,7 @@ Modules: `types.ts` (config shape, `validateConfig`, `nameProblem`), `frontmatte
 | `author` | `{name, email?, url?}` | every manifest; Codex `developerName` |
 | `homepage`, `repository` | `https://` URLs | manifests, `package.json`, Codex `websiteURL` |
 | `license`, `keywords` | SPDX id; string list | manifests (Pi adds `pi-package`) |
-| `icon` | path inside the repo | Claude `icon`, Codex `logo`/`composerIcon`, Cursor and Antigravity `logo` |
+| `icon` | path inside the repo | copied to `.claude-plugin/icon.png`; Codex `logo`/`composerIcon`, Cursor and Antigravity `logo` |
 | `category` | e.g. `Developer Tools` | Codex |
 | `harnesses` | one boolean per output group (below) | which files exist |
 | `agentPlugins`, `codex`, `claude`, `claudeMarketplace`, `cursor`, `antigravity`, `gemini`, `kimi`, `muse`, `packageJson` | optional objects | deep-merged into that one file (`codex` into `extensions["com.openai"]`); arrays are replaced, not merged |
@@ -271,7 +272,7 @@ periods (Antigravity forbids them). Not `claude`, and not starting `claude-`, `a
 | 5 | **Root `AGENTS.md`**: Devin loads it as an always-on rule; Antigravity warns and ignores it; coding agents read it as dev instructions. | Decided (the user, 2026-11-27): keep dev instructions here and accept that Devin users get them. superpowers does the same. |
 | 6 | **Agents**: frontmatter differs (Claude `model: sonnet`, Antigravity `model: flash`, Copilot `*.agent.md`). | `agents/*.md` in Claude format; Copilot copies keep only `name` and `description`. Antigravity with Claude model names is [T]. |
 | 7 | **Commands**: Claude and Cursor read `commands/*.md`, Gemini `commands/*.toml`, Qwen both, Antigravity warns about `commands/`. | Prefer skills. `.md` and `.toml` commands coexist without clashing. |
-| 8 | **Icon fields**: Claude `icon`, Agent Plugins 1.1 `assets/icon.png`, Codex `logo` + `composerIcon`, Cursor, Antigravity (≥ 128 px) and Devin `logo`. | One `assets/icon.png` for all. |
+| 8 | **Icon fields**: Claude `icon`, Agent Plugins 1.1 `assets/icon.png`, Codex `logo` + `composerIcon`, Cursor, Antigravity (≥ 128 px) and Devin `logo`. | One `assets/icon.png` for all. Claude gets a generated copy at `.claude-plugin/icon.png` and no `icon` key: the claude.ai marketplace sync (Agent SDK) warns about `icon` as an unknown key (2026-11-28). |
 | 9 | **Cursor**: precedence between a root `plugin.json` and `.cursor-plugin/plugin.json` is undocumented. | [T]. If the root one wins, Cursor gets skills + MCP only. |
 | 10 | Claude's `skills` manifest path **adds** to `skills/`; Cursor's **replaces** it. | Never set `skills` in a manifest (Kimi's `./skills/` is the same folder). |
 | 11 | Claude doesn't load a plugin's root `CLAUDE.md`; `claude plugin validate` may warn. | Accept it: it's the dev-instruction file. |

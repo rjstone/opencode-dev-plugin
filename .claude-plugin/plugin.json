@@ -16,6 +16,5 @@
     "cli",
     "api",
     "console"
-  ],
-  "icon": "./assets/icon.png"
+  ]
 }
