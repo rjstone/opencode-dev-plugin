@@ -1,100 +1,11 @@
-# Generator tests and freshness, type check, and Claude Code validation (both profiles).
-# On pushes to main, the "badges" job renders README badges (scripts/badges.sh) and
-# force-pushes them as the single commit of the orphan branch "badges".
-# Actions are pinned to commit SHAs (the version is in the comment).
+# Runs this repo's checks (scripts/ci.sh), Claude Code validation and, on main, the badges.
+# The steps live in rjstone/plugin-ci (reusable workflow, called at @main).
 name: check
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
-    outputs:
-      tests_passed: ${{ steps.counts.outputs.passed }}
-      tests_failed: ${{ steps.counts.outputs.failed }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-      - name: Generator tests
-        shell: bash
-        run: npm test 2>&1 | tee "$RUNNER_TEMP/node-test.log"
-      - name: Skill tests (Python, stdlib only)
-        run: python3 -m unittest discover -s tests -v
-      - name: Generated files are up to date
-        run: node scripts/build.ts --check
-      - name: Type-check the generator and tests
-        run: npm run typecheck
-      - name: Validate the Claude Code plugin and marketplace
-        run: |
-          npx -y @anthropic-ai/claude-code@2.1.332 plugin validate .
-          npx -y @anthropic-ai/claude-code@2.1.332 plugin validate . --profile directory
-      - name: Count tests for the badge
-        id: counts
-        if: always()
-        shell: bash
-        run: |
-          log="$RUNNER_TEMP/node-test.log"
-          passed=0; failed=0
-          if [ -f "$log" ]; then
-            passed=$(sed -n 's/^# pass \([0-9]*\)$/\1/p' "$log" | tail -1)
-            failed=$(sed -n 's/^# fail \([0-9]*\)$/\1/p' "$log" | tail -1)
-          fi
-          echo "passed=${passed:-0}" >> "$GITHUB_OUTPUT"
-          echo "failed=${failed:-0}" >> "$GITHUB_OUTPUT"
-
-  badges:
-    needs: check
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
     permissions:
-      contents: write
-    concurrency:
-      group: badges
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-      - name: Render badges
-        env:
-          RESULT: ${{ needs.check.result }}
-          PASSED: ${{ needs.check.outputs.tests_passed }}
-          FAILED: ${{ needs.check.outputs.tests_failed }}
-        run: |
-          case "$RESULT" in
-            success) check="passing|brightgreen" ;;
-            failure) check="failing|red" ;;
-            *) check="$RESULT|lightgrey" ;;
-          esac
-          if [ "${FAILED:-0}" != 0 ]; then tests="$FAILED failed|red"
-          elif [ "${PASSED:-0}" != 0 ]; then tests="$PASSED passed|brightgreen"
-          else tests="unknown|lightgrey"; fi
-          version=$(node -p "require('./plugin.config.json').version")
-          license=$(node -p "require('./plugin.config.json').license")
-          {
-            echo "check|check|$check"
-            echo "tests|tests|$tests"
-            echo "version|version|v$version|blue"
-            echo "license|license|$license|blue"
-          } > "$RUNNER_TEMP/badges.txt"
-          bash scripts/badges.sh "$RUNNER_TEMP/badges.txt" "$RUNNER_TEMP/badges"
-      - name: Push to the badges branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-        run: |
-          cd "$RUNNER_TEMP/badges"
-          git init -q -b badges
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "badges for $SHA"
-          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" badges
+      contents: write   # for the nested badges job; the nested check job lowers it to read
+    uses: rjstone/plugin-ci/.github/workflows/check.yml@main

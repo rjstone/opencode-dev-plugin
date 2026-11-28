@@ -72,7 +72,10 @@ export interface McpSource {
 }
 
 // The name every harness accepts: Agent Plugins allows periods, Antigravity doesn't; Claude
-// reserves some prefixes; Gemini and Qwen expect it to match the folder name.
+// reserves some prefixes. Naming rule: a repository named "<x>-plugin" holds a plugin named
+// "<x>", and every manifest carries "<x>"; only Gemini's manifest carries the repository name
+// (Gemini and Qwen expect the extension name to match the repository). Any other repository
+// name puts no rule on the name.
 export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RESERVED_PREFIXES = ['claude-', 'anthropic-', 'cc-plugin-'];
 
@@ -84,6 +87,19 @@ export function nameProblem(name: unknown): string | undefined {
     return `must not be "claude" or start with ${RESERVED_PREFIXES.join(', ')} (Claude reserves them)`;
   }
   return undefined;
+}
+
+// The last path segment of a repository URL, without a trailing "/" or ".git"; undefined if none.
+export function repoNameOf(repository: unknown): string | undefined {
+  if (typeof repository !== 'string') return undefined;
+  let path: string;
+  try {
+    path = new URL(repository).pathname;
+  } catch {
+    return undefined;
+  }
+  const last = path.replace(/\/+$/, '').replace(/\.git$/, '').split('/').pop();
+  return last ? last : undefined;
 }
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
@@ -121,6 +137,13 @@ export function validateConfig(raw: unknown): string[] {
     const v = c[key];
     if (v !== undefined && (typeof v !== 'string' || !v.startsWith('https://'))) {
       errors.push(`${key} must be an https:// URL`);
+    }
+  }
+  const repo = repoNameOf(c.repository);
+  if (repo && repo.endsWith('-plugin') && repo.length > '-plugin'.length && typeof c.name === 'string') {
+    const short = repo.slice(0, -'-plugin'.length);
+    if (c.name !== short) {
+      errors.push(`name must be "${short}": the repository is "${repo}", and a plugin is named after its repository without "-plugin"`);
     }
   }
   if (typeof c.icon === 'string' && (c.icon.startsWith('/') || c.icon.includes('..'))) {
