@@ -1,3 +1,4 @@
+# Generated from plugin.config.json by scripts/build.ts; don't edit by hand. Change the config and rebuild.
 # git-cliff config: https://git-cliff.org/docs/configuration
 # Generate:  npx git-cliff@2.14.2 -o CHANGELOG.md                (all releases + unreleased)
 # Release:   npx git-cliff@2.14.2 --tag vX.Y.Z -o CHANGELOG.md   (before tagging vX.Y.Z)
@@ -38,6 +39,7 @@ protect_breaking_commits = true
 commit_parsers = [
   { message = "^Initial commit", skip = true },
   { message = "^chore\\(release\\)", skip = true },
+  { message = "^Merge (pull request|branch)", skip = true },
   { message = "^feat", group = "<!-- 0 -->Features" },
   { message = "^fix", group = "<!-- 1 -->Fixes" },
   { message = "^perf", group = "<!-- 2 -->Performance" },

@@ -285,3 +285,34 @@ test('an icon that is a generated path is a config error and the file is left al
     'icon must not be a generated file (.claude-plugin/icon.png): keep the source icon elsewhere, such as assets/icon.png')));
   assert.equal(readFileSync(join(root, '.claude-plugin/icon.png'), 'utf8'), 'mine');
 });
+
+test('cliff.toml is generated: commit link from repository, merge commits skipped', () => {
+  const root = fixture(config({ name: 'demo', repository: 'https://github.com/someone/demo-plugin.git' }));
+  put(root, '.opencode/plugins/demo.js', 'export default {};\n');
+  const p = plan(root);
+  assert.deepEqual(p.errors, []);
+  write(root, p);
+  const toml = readFileSync(join(root, 'cliff.toml'), 'utf8');
+  assert.match(toml, /^# Generated from plugin\.config\.json by scripts\/build\.ts; don't edit by hand\./);
+  assert.ok(toml.includes('](https://github.com/someone/demo-plugin/commit/{{ commit.id }})'));
+  assert.ok(toml.includes('{ message = "^Merge (pull request|branch)", skip = true },'));
+  assert.ok(toml.includes(String.raw`tag_pattern = "v[0-9]+\\.[0-9]+\\.[0-9]+$"`));
+  assert.ok(toml.includes(String.raw`{ message = "^chore\\(release\\)", skip = true },`));
+  assert.ok(toml.includes('{{ commit.message | split(pat="\\n") | first | upper_first | trim }} \\\n'));
+  assert.deepEqual(diff(root, plan(root)), { stale: [], missing: [], leftover: [] });
+});
+
+test('cliff.toml without a repository prints the commit id as plain text', () => {
+  const root = fixture();
+  write(root, plan(root));
+  const toml = readFileSync(join(root, 'cliff.toml'), 'utf8');
+  assert.ok(!toml.includes('/commit/'));
+  assert.ok(toml.includes('{{ commit.id | truncate(length=7, end="") }}'));
+});
+
+test('a hand-edited cliff.toml is stale', () => {
+  const root = fixture();
+  write(root, plan(root));
+  writeFileSync(join(root, 'cliff.toml'), readFileSync(join(root, 'cliff.toml'), 'utf8') + '# edit\n');
+  assert.ok(diff(root, plan(root)).stale.includes('cliff.toml'));
+});

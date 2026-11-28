@@ -59,8 +59,7 @@ Rules carried over from `agent-skills`:
 4. Add optional parts (agents, hooks, MCP, code) from "Layout" below.
 5. `node scripts/build.ts`, then commit everything it wrote. CI fails if a generated file is
    stale (`--check`).
-6. Update `README.md` (install table, owner/repo, and the badge row's owner/repo) and `cliff.toml`
-   (commit link).
+6. Update `README.md` (install table, owner/repo, and the badge row's owner/repo).
 7. Put the repo's own checks in `scripts/ci.sh` (see "Checks"). It starts with the template's
    three; add yours below them.
 8. In a repo just created from the template, delete the template's own files under
@@ -157,7 +156,8 @@ the plugin uses it; **doc** = described here only, not in the template.
 ├── README.md                     core  ≥ 40 words (Claude directory check); install table
 ├── TODO.md                       core  open work and the [T] install tests
 ├── CHANGELOG.md                  gen   git-cliff (not scripts/build.ts)
-├── cliff.toml, tsconfig.json, .gitignore   core
+├── cliff.toml                    gen   git-cliff config; the commit link comes from `repository`
+├── tsconfig.json, .gitignore     core
 └── LICENSE                       core  MIT
 ```
 
@@ -224,7 +224,8 @@ Modules: `types.ts` (config shape, `validateConfig`, `nameProblem`), `frontmatte
 | `kimi` | `.kimi-plugin/plugin.json` |
 | `muse` | `.muse-plugin/plugin.json`, `marketplace.json` |
 
-`package.json` is always written: it also carries the dev scripts.
+`package.json` and `cliff.toml` are always written: `package.json` also carries the dev scripts,
+and `cliff.toml`'s commit link comes from `repository` (plain commit ids when there is none).
 
 ### `mcp/servers.json`
 
@@ -405,7 +406,8 @@ is skipped while the plugin has no copy, and compared and applied once it exists
   the changelog by these.
 - Commit straight to `main` unless a change wants review on a branch.
 - The version lives only in `plugin.config.json`; bump it there and rebuild.
-- `CHANGELOG.md` is generated: `npx git-cliff@2.14.2 -o CHANGELOG.md`, never by hand.
+- `CHANGELOG.md` is generated: `npx git-cliff@2.14.2 -o CHANGELOG.md`, never by hand. So is
+  `cliff.toml` (by `scripts/build.ts`, from `repository`); it skips merge commits.
 - Merge a release branch by fast-forward or a merge commit, never squash or rebase, so the
   tagged commit stays in `main`'s history.
 
