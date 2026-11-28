@@ -62,13 +62,11 @@ Settled by superpowers (no test needed):
 - [ ] Re-check every harness's docs before the first release of the template: several formats
   changed in 2026.
 
-## opencode-dev-plugin
+## opencode-dev
 
 - [ ] SkillSpector CI: `.skillspector/<skill>.yaml` baselines came over from `rjstone/agent-skills`,
   but this repo has no SkillSpector workflow yet. Port `skillspector.yml` and
   `scripts/skillspector_ci.py` from there, or run the scan by hand before releases.
-- [ ] Tag the first release `v0.1.0` (the maintainer: cloud sessions can't push tags), then add
-  the plugin to `rjstone/plugin-marketplace`.
 - [ ] `opencode-console`: still missing upstream (checked 2026-11-08, still true 2026-11-22): a
   REST API for members, usage, budgets and billing. Usage is readable only through the Console
   MCP tools (`get_usage`, `get_member_usage`). Revisit if a REST account API appears.

@@ -25,7 +25,7 @@ The skills moved here, with their history, from
 |---|---|
 | Claude Code | `/plugin marketplace add rjstone/plugin-marketplace`, then `/plugin install opencode-dev@rjstone` |
 | Claude Code, direct | `/plugin marketplace add rjstone/opencode-dev-plugin`, then `/plugin install opencode-dev@opencode-dev` |
-| OpenAI Codex | `codex plugin marketplace add rjstone/opencode-dev-plugin` |
+| OpenAI Codex | `codex plugin marketplace add rjstone/plugin-marketplace` |
 | GitHub Copilot CLI | `copilot plugin install rjstone/opencode-dev-plugin` |
 | VS Code | add `"rjstone/opencode-dev-plugin"` to the `chat.plugins.marketplaces` setting |
 | Cursor | install from the Cursor marketplace once published |
@@ -39,7 +39,7 @@ The skills moved here, with their history, from
 | Devin | `devin plugins install rjstone/opencode-dev-plugin` |
 | Hermes | `hermes plugins install rjstone/opencode-dev-plugin` |
 | opencode | add `https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/main/skills/` to `skills` in `opencode.json` |
-| Pi | `pi install git:github.com/rjstone/opencode-dev-plugin` |
+| Pi | `pi install git:github.com/rjstone/opencode-dev-plugin@vX.Y.Z` |
 | Any agent, skills only | `npx skills add rjstone/opencode-dev-plugin` |
 
 Some of these are still being tested; see [`TODO.md`](TODO.md).
@@ -53,7 +53,8 @@ The plugin was called `opencode-dev-plugin`. Installs under the old id
 ## Developing
 
 [`AGENTS.md`](AGENTS.md) documents the layout, the generator and the skill maintenance rules.
-Run `npm test` and `python3 -m unittest discover -s tests` before committing.
+Before committing, run `bash scripts/ci.sh`, `claude plugin validate .` and
+`claude plugin validate . --profile directory`.
 
 ## Licence
 
