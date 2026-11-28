@@ -1,12 +1,12 @@
 {
-  "name": "opencode-dev-plugin",
+  "name": "opencode-dev",
   "owner": {
     "name": "rjstone"
   },
-  "description": "Single-plugin marketplace for opencode-dev-plugin. The plugin is the repository root.",
+  "description": "Single-plugin marketplace for opencode-dev. The plugin is the repository root.",
   "plugins": [
     {
-      "name": "opencode-dev-plugin",
+      "name": "opencode-dev",
       "source": "./",
       "description": "Skills for working with opencode v2: building plugins (@opencode/plugin, SDK, client), the CLI and TUI, the server HTTP API, and OpenCode Console administration and inference, with cached upstream docs."
     }

@@ -1,7 +1,7 @@
 {
-  "name": "opencode-dev-plugin",
+  "name": "opencode-dev",
   "displayName": "OpenCode Dev",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Skills for working with opencode v2: building plugins (@opencode/plugin, SDK, client), the CLI and TUI, the server HTTP API, and OpenCode Console administration and inference, with cached upstream docs.",
   "shortDescription": "opencode v2 dev skills",
   "author": {

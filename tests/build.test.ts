@@ -1,12 +1,12 @@
 // Generator tests: each builds a throwaway plugin folder in the temp directory (no network).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { diff, merge, plan, write } from '../scripts/generate.ts';
 import { parseFrontmatter } from '../scripts/frontmatter.ts';
-import { HARNESSES, nameProblem } from '../scripts/types.ts';
+import { HARNESSES, nameProblem, repoNameOf } from '../scripts/types.ts';
 
 const NAME = 'demo-plugin';
 
@@ -225,4 +225,63 @@ test('name rule and helpers', () => {
   const fm = parseFrontmatter('---\nname: x\ndescription: >-\n  one\n  two\nmetadata:\n  version: "1.0.0"\n---\nbody');
   assert.deepEqual(fm?.data, { name: 'x', description: 'one two', metadata: { version: '1.0.0' } });
   assert.equal(fm?.body, 'body');
+});
+
+test('repoNameOf reads the last path segment of the repository URL', () => {
+  assert.equal(repoNameOf('https://github.com/o/x-plugin'), 'x-plugin');
+  assert.equal(repoNameOf('https://github.com/o/x-plugin.git'), 'x-plugin');
+  assert.equal(repoNameOf('https://github.com/o/x-plugin/'), 'x-plugin');
+  assert.equal(repoNameOf('https://github.com/'), undefined);
+  assert.equal(repoNameOf(undefined), undefined);
+});
+
+test('a repo named <name>-plugin: every manifest says <name>, Gemini says the repo name', () => {
+  const root = fixture(config({ name: 'demo', repository: 'https://github.com/someone/demo-plugin' }));
+  put(root, '.opencode/plugins/demo.js', 'export default {};\n');
+  const p = plan(root);
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(p.warnings, []);
+  write(root, p);
+  for (const f of ['plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json',
+    '.antigravity-plugin/plugin.json', '.kimi-plugin/plugin.json', '.muse-plugin/plugin.json', 'package.json']) {
+    assert.equal(read(root, f).name, 'demo', f);
+  }
+  const m = read(root, '.claude-plugin/marketplace.json');
+  assert.equal(m.name, 'demo');
+  assert.equal(m.plugins[0].name, 'demo');
+  assert.equal(read(root, 'gemini-extension.json').name, 'demo-plugin');
+});
+
+test('a repo named <name>-plugin with any other name is an error', () => {
+  const root = fixture(config({ repository: 'https://github.com/someone/demo-plugin' }));
+  assert.match(plan(root).errors.join('\n'),
+    /name must be "demo": the repository is "demo-plugin", and a plugin is named after its repository without "-plugin"/);
+});
+
+test('other repository names put no rule on the name, and Gemini uses the name', () => {
+  const root = fixture(config({ repository: 'https://github.com/someone/demo-tools' }));
+  const p = plan(root);
+  assert.deepEqual(p.errors, []);
+  write(root, p);
+  assert.equal(read(root, 'gemini-extension.json').name, 'demo-plugin');
+});
+
+test('the folder a checkout sits in does not matter', () => {
+  const root = fixture();
+  const moved = `${root}-worktree`;
+  renameSync(root, moved);
+  const p = plan(moved);
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(p.warnings, []);
+  write(moved, p);
+  assert.deepEqual(diff(moved, plan(moved)), { stale: [], missing: [], leftover: [] });
+});
+
+test('an icon that is a generated path is a config error and the file is left alone', () => {
+  const root = fixture(config({ icon: '.claude-plugin/icon.png' }));
+  put(root, '.claude-plugin/icon.png', 'mine');
+  const result = plan(root);
+  assert.ok(result.errors.some((e) => e.includes(
+    'icon must not be a generated file (.claude-plugin/icon.png): keep the source icon elsewhere, such as assets/icon.png')));
+  assert.equal(readFileSync(join(root, '.claude-plugin/icon.png'), 'utf8'), 'mine');
 });

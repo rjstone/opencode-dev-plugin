@@ -1,8 +1,8 @@
-# opencode-dev-plugin
+# opencode-dev
 
 [![check](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/check.svg)](https://github.com/rjstone/opencode-dev-plugin/actions/workflows/check.yml)
 ![tests](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/tests.svg)
-![version](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/version.svg)
+[![version](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/version.svg)](https://github.com/rjstone/opencode-dev-plugin/releases)
 ![license](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/license.svg)
 
 Skills for developing with [opencode](https://opencode.ai) v2, for any coding agent. Each skill
@@ -21,11 +21,11 @@ The skills moved here, with their history, from
 
 ## Installing
 
-
 | Harness | Command |
 |---|---|
-| Claude Code | `/plugin marketplace add rjstone/opencode-dev-plugin`, then `/plugin install opencode-dev-plugin@opencode-dev-plugin` |
-| OpenAI Codex | `codex plugin marketplace add rjstone/opencode-dev-plugin` |
+| Claude Code | `/plugin marketplace add rjstone/plugin-marketplace`, then `/plugin install opencode-dev@rjstone` |
+| Claude Code, direct | `/plugin marketplace add rjstone/opencode-dev-plugin`, then `/plugin install opencode-dev@opencode-dev` |
+| OpenAI Codex | `codex plugin marketplace add rjstone/plugin-marketplace` |
 | GitHub Copilot CLI | `copilot plugin install rjstone/opencode-dev-plugin` |
 | VS Code | add `"rjstone/opencode-dev-plugin"` to the `chat.plugins.marketplaces` setting |
 | Cursor | install from the Cursor marketplace once published |
@@ -33,21 +33,28 @@ The skills moved here, with their history, from
 | Gemini CLI | `gemini extensions install https://github.com/rjstone/opencode-dev-plugin` |
 | Qwen Code | `qwen extensions install rjstone/opencode-dev-plugin` |
 | Kiro | Powers panel, Add Custom Power, then the repository URL |
-| Factory Droid | `droid plugin marketplace add rjstone/opencode-dev-plugin`, then `droid plugin install opencode-dev-plugin@opencode-dev-plugin` |
+| Factory Droid | `droid plugin marketplace add rjstone/opencode-dev-plugin`, then `droid plugin install opencode-dev@opencode-dev` |
 | Augment Auggie | `auggie plugin marketplace add rjstone/opencode-dev-plugin` |
-| JetBrains Junie CLI | `/extensions marketplace add rjstone/opencode-dev-plugin`, then `/extensions install opencode-dev-plugin` |
+| JetBrains Junie CLI | `/extensions marketplace add rjstone/opencode-dev-plugin`, then `/extensions install opencode-dev` |
 | Devin | `devin plugins install rjstone/opencode-dev-plugin` |
 | Hermes | `hermes plugins install rjstone/opencode-dev-plugin` |
 | opencode | add `https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/main/skills/` to `skills` in `opencode.json` |
-| Pi | `pi install git:github.com/rjstone/opencode-dev-plugin` |
+| Pi | `pi install git:github.com/rjstone/opencode-dev-plugin@vX.Y.Z` |
 | Any agent, skills only | `npx skills add rjstone/opencode-dev-plugin` |
 
 Some of these are still being tested; see [`TODO.md`](TODO.md).
 
+### Renamed in 0.2.0
+
+The plugin was called `opencode-dev-plugin`. Installs under the old id
+(`opencode-dev-plugin@rjstone`) get no more updates: uninstall it and install
+`opencode-dev@rjstone`. Skills are now `opencode-dev:<skill>`.
+
 ## Developing
 
 [`AGENTS.md`](AGENTS.md) documents the layout, the generator and the skill maintenance rules.
-Run `npm test` and `python3 -m unittest discover -s tests` before committing.
+Before committing, run `bash scripts/ci.sh`, `claude plugin validate .` and
+`claude plugin validate . --profile directory`.
 
 ## Licence
 
