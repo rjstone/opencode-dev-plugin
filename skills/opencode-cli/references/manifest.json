@@ -1,0 +1,76 @@
+{
+  "index": "https://opencode.ai/docs/llms.txt",
+  "pages": {
+    "acp.md": {
+      "etag": "\"0693368ab6d32e5d8be9a0ddd666760e\"",
+      "fetched": "2026-11-09",
+      "md_url": "https://opencode.ai/docs/cli/acp.md",
+      "sha256": "698af6b5ba3dad2df3d6bd94478504450b69e3962558ee4c5a84ae95ecd49429",
+      "url": "https://opencode.ai/docs/cli/acp/"
+    },
+    "commands.md": {
+      "etag": "\"511207d5d5dcff78b7ae8349a93315db\"",
+      "fetched": "2026-11-21",
+      "md_url": "https://opencode.ai/docs/cli/commands.md",
+      "sha256": "89892f15b1e7a6ad872858f91351fcc6a670189df9598779ed5b81dccfcd5d32",
+      "url": "https://opencode.ai/docs/cli/commands/"
+    },
+    "config.md": {
+      "etag": "\"62d033c4179f12637f8b572240df66ab\"",
+      "fetched": "2026-11-09",
+      "md_url": "https://opencode.ai/docs/cli/config.md",
+      "sha256": "ee88e96eeb554c139efcf6aa3af589e6fa6706046d409dbe694e62c8370486ef",
+      "url": "https://opencode.ai/docs/cli/config/"
+    },
+    "intro.md": {
+      "etag": "\"44019e7e31d1f3600f569205ee46a10c\"",
+      "fetched": "2026-11-21",
+      "md_url": "https://opencode.ai/docs/cli.md",
+      "sha256": "7316377f3d5e50bf512bfa04b0788c5884dfdc73955de50eaef8ad34ab5aea48",
+      "url": "https://opencode.ai/docs/cli/"
+    },
+    "keybinds.md": {
+      "etag": "\"ddb94ec7f77ba575cf3c1f91b862ffeb\"",
+      "fetched": "2026-11-09",
+      "md_url": "https://opencode.ai/docs/cli/keybinds.md",
+      "sha256": "42fc2caa8b88bbae905e6d222c75dcfa67db1ffc0d5af6e7467f3612437f728e",
+      "url": "https://opencode.ai/docs/cli/keybinds/"
+    },
+    "plugins.md": {
+      "etag": "\"f145bf06e77b75ce919e32e8a0e3604b\"",
+      "fetched": "2026-11-21",
+      "md_url": "https://opencode.ai/docs/cli/plugins.md",
+      "sha256": "eac54ed4429d6dc78e35c38dde852246af8953df3487a468eafb95190f1352c5",
+      "url": "https://opencode.ai/docs/cli/plugins/"
+    },
+    "providers.md": {
+      "etag": "\"442b94ecddcafdf857d6496a3fa39f84\"",
+      "fetched": "2026-11-21",
+      "md_url": "https://opencode.ai/docs/cli/providers.md",
+      "sha256": "707f85538e8a4961af8e481e1d6bc4f4d9d2b7d84a20b349d95c81c1d855bafd",
+      "url": "https://opencode.ai/docs/cli/providers/"
+    },
+    "theme.md": {
+      "etag": "\"c3879518de6aa70341c11866e546b277\"",
+      "fetched": "2026-11-21",
+      "md_url": "https://opencode.ai/docs/cli/theme.md",
+      "sha256": "41644e7e605f7bb64011ab9caed2d14179f15f08f009aea418c2f7a1ba6bb626",
+      "url": "https://opencode.ai/docs/cli/theme/"
+    },
+    "tui.md": {
+      "etag": "\"f240763dfb192177885dc296e47dd234\"",
+      "fetched": "2026-11-09",
+      "md_url": "https://opencode.ai/docs/cli/tui.md",
+      "sha256": "a1fa60f217f4077a9cb7820d3feb0e40350160790c6027039c1a4c6039155207",
+      "url": "https://opencode.ai/docs/cli/tui/"
+    },
+    "web.md": {
+      "etag": "\"06c308979bcd63aa6b608b161c378a1d\"",
+      "fetched": "2026-11-09",
+      "md_url": "https://opencode.ai/docs/cli/web.md",
+      "sha256": "1a9489fc02d9c4df30dfabfa6e4c652917422d7db916b407aeb33de2a5b124e5",
+      "url": "https://opencode.ai/docs/cli/web/"
+    }
+  },
+  "section": "CLI"
+}
