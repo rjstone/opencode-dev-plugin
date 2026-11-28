@@ -72,3 +72,10 @@ Settled by superpowers (no test needed):
   submitting there: split it, compress it, or fetch it at refresh time only.
 - [ ] Tag the first release `v0.1.0` (the maintainer: cloud sessions can't push tags), then add
   the plugin to `rjstone/plugin-marketplace`.
+- [ ] `opencode-console`: still missing upstream (checked 2026-11-08, still true 2026-11-22): a
+  REST API for members, usage, budgets and billing. Usage is readable only through the Console
+  MCP tools (`get_usage`, `get_member_usage`). Revisit if a REST account API appears.
+- [ ] `opencode-build` `ERRATA.md`: record the doc mistakes already seen (verify each against the
+  installed `@opencode/plugin` types).
+- [ ] The docs-cache skills each copy `refresh_references.py` (each must stand alone when
+  installed). If the copies drift, generate them from one template.
