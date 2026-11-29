@@ -4,6 +4,7 @@
 ![tests](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/tests.svg)
 [![version](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/version.svg)](https://github.com/rjstone/opencode-dev-plugin/releases)
 ![license](https://raw.githubusercontent.com/rjstone/opencode-dev-plugin/badges/license.svg)
+[![skills.sh](https://skills.sh/b/rjstone/opencode-dev-plugin)](https://skills.sh/rjstone/opencode-dev-plugin)
 
 Skills for developing with [opencode](https://opencode.ai) v2, for any coding agent. Each skill
 carries a cached copy of the relevant upstream docs, so the agent answers from the real

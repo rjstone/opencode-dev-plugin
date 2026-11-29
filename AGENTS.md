@@ -378,6 +378,13 @@ adds a badge by appending a `name|label|message|color` line to the file named by
 `scripts/ci.sh`. A new badge appears after the next push to the default branch; GitHub's image
 proxy can show an old one for a few minutes.
 
+One badge is served by a service, on purpose (the user, 2026-11-28): the skills.sh badge, for a
+plugin whose skills are listed there. Add it to the README's badge row once the repo has a
+skills.sh page (the first `npx skills add <owner>/<repo>` with telemetry on creates it):
+`[![skills.sh](https://skills.sh/b/<owner>/<repo>)](https://skills.sh/<owner>/<repo>)`. It shows
+the install count, and reads "resource not found" until skills.sh has counted installs for the
+repo. The template's own README has none: the template is not listed.
+
 The workflow callers reference `rjstone/plugin-ci/...@main`. A pin to a SHA would bring back the
 same update in every plugin repo, and `main` has the same owner as the callers. Third-party
 actions are pinned to commit SHAs inside `plugin-ci`, and nothing else is in this repo's
