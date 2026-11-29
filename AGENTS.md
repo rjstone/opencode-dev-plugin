@@ -62,10 +62,11 @@ Rules carried over from `agent-skills`:
 6. Update `README.md` (install table, owner/repo, and the badge row's owner/repo).
 7. Put the repo's own checks in `scripts/ci.sh` (see "Checks"). It starts with the template's
    three; add yours below them.
-8. In the repo's Actions settings, set the variable `MARKETPLACE_APP_CLIENT_ID` and the secret
-   `MARKETPLACE_APP_PRIVATE_KEY`, or delete `.github/workflows/notify-marketplace.yml` if the
-   plugin isn't listed in `rjstone/plugin-marketplace` (the drift list marks that file optional,
-   so a deleted copy stays deleted).
+8. If the plugin is listed in `rjstone/plugin-marketplace`, set the variable
+   `MARKETPLACE_APP_CLIENT_ID` and the secret `MARKETPLACE_APP_PRIVATE_KEY` in the repo's Actions
+   settings. If it isn't, leave them unset (a release then skips the marketplace) and delete
+   `.github/workflows/notify-marketplace.yml` (the drift list marks that file optional, so a
+   deleted copy stays deleted).
 
 ## Rules
 
@@ -141,13 +142,14 @@ the plugin uses it; **doc** = described here only, not in the template.
 ├── cline/                        doc   Cline plugin (package.json "cline" key)
 ├── amp/                          doc   Amp plugin module (<name>/index.ts)
 ├── scripts/                      core  the generator (build.ts, generate.ts, types.ts, frontmatter.ts),
-│                                       ci.sh (the repo's own checks)
+│                                       ci.sh (the repo's own checks), release.sh (makes a release's changes)
 ├── tests/                        core  build.test.ts (generator tests; node:test, throwaway
 │                                       folders, no network)
 ├── .github/workflows/                  three thin callers of rjstone/plugin-ci's reusable workflows
 │   ├── check.yml                 core  scripts/ci.sh, claude plugin validate, test counts; badges job
-│   ├── release.yml               core  GitHub Release from git-cliff notes on a vX.Y.Z tag
-│   └── notify-marketplace.yml    opt   start rjstone/plugin-marketplace's update job
+│   ├── release.yml               core  tag, GitHub Release and marketplace notice, from a release commit,
+│   │                                   a manual run or a pushed vX.Y.Z tag
+│   └── notify-marketplace.yml    opt   report a tag to rjstone/plugin-marketplace again, by hand
 ├── AGENTS.md, CLAUDE.md          core  CLAUDE.md is "@AGENTS.md" plus Claude-only notes
 ├── README.md                     core  ≥ 40 words (Claude directory check); install table
 ├── TODO.md                       core  open work and the [T] install tests
@@ -429,18 +431,23 @@ and `scripts/template-drift.sh`).
 - Merge a release branch by fast-forward or a merge commit, never squash or rebase, so the
   tagged commit stays in `main`'s history.
 
-Releasing `vX.Y.Z`:
+Releasing `vX.Y.Z`, either way:
 
-1. Set `version` in `plugin.config.json`, run `node scripts/build.ts`.
-2. `npx git-cliff@2.14.2 --tag vX.Y.Z -o CHANGELOG.md`; commit everything as
-   `chore(release): vX.Y.Z` and push `main`.
-3. Tag the commit `vX.Y.Z` and push the tag (cloud agent sessions can't push tags: ask the
-   maintainer). `release.yml` publishes a GitHub Release with git-cliff's notes, and refuses a
-   tag that differs from `version` in the manifest.
-4. If the plugin is listed in `rjstone/plugin-marketplace`, `notify-marketplace.yml` starts its
-   update job. It needs the variable `MARKETPLACE_APP_CLIENT_ID` and the secret
-   `MARKETPLACE_APP_PRIVATE_KEY` in this repo's Actions settings. Delete the workflow
-   otherwise; the drift check leaves a deleted copy alone.
+- **From a clone** (people and agents; no tag to push):
+  1. `bash scripts/release.sh X.Y.Z`: sets `version` in `plugin.config.json`, rebuilds the
+     generated files and regenerates `CHANGELOG.md`.
+  2. Commit everything as `chore(release): vX.Y.Z` and push `main`, with that commit as the
+     newest one of the push.
+- **From GitHub**: Actions > release > Run workflow, with `bump` (patch, minor or major) or an
+  exact `version`. The workflow runs `scripts/release.sh` and pushes the release commit itself.
+
+`release.yml` then does the rest: it checks the release commit (the version in its message
+equals the manifest's and is above the newest tag; `CHANGELOG.md` has a section for it), tags it
+`vX.Y.Z`, publishes a GitHub Release with git-cliff's notes and, if the variable
+`MARKETPLACE_APP_CLIENT_ID` and the secret `MARKETPLACE_APP_PRIVATE_KEY` are set in this repo's
+Actions settings, starts `rjstone/plugin-marketplace`'s update job. A pushed commit that isn't a
+release commit shows the workflow as skipped. A `vX.Y.Z` tag pushed by hand is still published,
+and refused if it differs from `version` in the manifest. `plugin-ci`'s README has the details.
 
 Tags must be `vX.Y.Z` (the marketplace ignores other forms).
 
