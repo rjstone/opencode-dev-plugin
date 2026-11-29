@@ -375,8 +375,14 @@ force-pushes them as the branch's only commit. `check` (the job's result), `test
 `license` (from `plugin.config.json`) come for free. `tests` adds up the summaries in the log of
 `scripts/ci.sh` and the validation step: node:test, unittest and `claude plugin test`. A repo
 adds a badge by appending a `name|label|message|color` line to the file named by `$CI_BADGES` in
-`scripts/ci.sh`. A new badge appears after the next push to the default branch; GitHub's image
-proxy can show an old one for a few minutes.
+`scripts/ci.sh`. A fifth field names a logo that `plugin-ci` ships (`githubactions`, `nvidia`,
+`python`): `python|python|3.x stdlib|blue|python`. A new badge appears after the next push to
+the default branch; GitHub's image proxy can show an old one for a few minutes.
+
+`scripts/ci.sh` appends a `skills` badge (the number of skills). The README's badge row keeps
+this order (the user, 2026-11-28): version, skills, skills.sh, check, tests, any badges of the
+plugin's own, license. Generated badges are the rule; a service badge is only for a figure that
+only the service has.
 
 One badge is served by a service, on purpose (the user, 2026-11-28): the skills.sh badge, for a
 plugin whose skills are listed there. Add it to the README's badge row once the repo has a
