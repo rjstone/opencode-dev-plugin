@@ -1,0 +1,22 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Build on opencode",
+      "description": "Plugins, the SDK and the server's HTTP API.",
+      "skills": [
+        "opencode-build",
+        "opencode-api"
+      ]
+    },
+    {
+      "title": "Run and administer",
+      "description": "The command line and OpenCode Console.",
+      "skills": [
+        "opencode-cli",
+        "opencode-console"
+      ]
+    }
+  ]
+}

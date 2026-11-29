@@ -151,6 +151,7 @@ the plugin uses it; **doc** = described here only, not in the template.
 ├── AGENTS.md, CLAUDE.md          core  CLAUDE.md is "@AGENTS.md" plus Claude-only notes
 ├── README.md                     core  ≥ 40 words (Claude directory check); install table
 ├── TODO.md                       core  open work and the [T] install tests
+├── skills.sh.json                opt   groups for the repo's skills.sh page (hand-written)
 ├── CHANGELOG.md                  gen   git-cliff (not scripts/build.ts)
 ├── cliff.toml                    gen   git-cliff config; the commit link comes from `repository`
 ├── tsconfig.json, .gitignore     core
@@ -169,7 +170,11 @@ Not generated, on purpose:
   Claude ones. Add it by hand only for Qwen-only features (channels, workflows).
 - `.cursor-plugin/marketplace.json`, `.agents/plugins/marketplace.json`: multi-plugin and Codex
   catalogs belong in `rjstone/plugin-marketplace`, which generates them.
-- `skills.sh.json`: `npx skills` finds `skills/` by itself.
+- `skills.sh.json`: optional and hand-written. `npx skills` needs no manifest to find `skills/`;
+  this file only groups the skills on the repo's skills.sh page (titles, a sentence each, skill
+  names), which is editorial, like the README. skills.sh re-reads it when someone installs from
+  the repo with the `skills` CLI (`npx skills add <owner>/<repo>`), telemetry on. The template
+  itself has none: its only skill is the placeholder.
 
 ## Generator
 
