@@ -7,6 +7,12 @@ config's `plugins`, waits until the plugin is loaded, then prints its
 and MCP servers the server reports, plus plugin lines from the server log.
 Optionally calls one RPC method. No model or credentials needed. Stdlib only.
 
+The plugin runs inside that server, so it would see your environment. Variables
+whose names look like secrets (KEY, TOKEN, SECRET, PASSWORD, CREDENTIAL, AUTH)
+are left out of the server's environment; the probe prints their names. Pass
+`--keep-env NAME` (repeatable) for one the plugin really needs. The server gets
+a random password chosen here, so none is printed in its log.
+
     python scripts/plugin_probe.py <plugin-dir>
     python scripts/plugin_probe.py <plugin-dir> --rpc my-plugin/ping --input "{}"
     python scripts/plugin_probe.py <plugin-dir> --opencode <path-to-opencode> --json
@@ -24,6 +30,7 @@ import base64
 import json
 import os
 import re
+import secrets
 import shutil
 import signal
 import socket
@@ -40,6 +47,18 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 def strip_ansi(text):
     return ANSI.sub("", text)
+
+
+SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH", re.I)
+
+
+def child_env(environ, keep=()):
+    """(env, removed): a copy of environ without variables whose names look like
+    secrets, except those named in keep, and the sorted names that were left out.
+    The plugin under test runs in the server process and would read them."""
+    keep = set(keep)
+    env = {k: v for k, v in environ.items() if k in keep or not SECRET_NAME.search(k)}
+    return env, sorted(set(environ) - set(env))
 
 
 def find_password(log):
@@ -84,11 +103,11 @@ def free_port():
 
 
 class Server:
-    def __init__(self, opencode, plugin_dir, port):
+    def __init__(self, opencode, plugin_dir, port, keep_env=()):
         self.tmp = tempfile.mkdtemp(prefix="plugin-probe-")
         self.project = os.path.join(self.tmp, "project")
         os.makedirs(self.project)
-        self.env = dict(os.environ)
+        self.env, self.env_removed = child_env(os.environ, keep_env)
         for name in ("CONFIG", "DATA", "CACHE", "STATE"):
             self.env[f"XDG_{name}_HOME"] = os.path.join(self.tmp, "xdg", name.lower())
         conf_dir = os.path.join(self.env["XDG_CONFIG_HOME"], "opencode")
@@ -97,7 +116,9 @@ class Server:
             json.dump({"plugins": [plugin_dir]}, f)
         self.log_path = os.path.join(self.tmp, "serve.log")
         self.base = f"http://127.0.0.1:{port}"
-        self.password = None
+        # Our own password: with OPENCODE_PASSWORD set, the server prints none.
+        self.password = secrets.token_hex(24)
+        self.env["OPENCODE_PASSWORD"] = self.password
         # Local server: never route through an HTTP(S) proxy from the environment.
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         cmd = [opencode, "serve", "--hostname", "127.0.0.1", "--port", str(port),
@@ -122,7 +143,8 @@ class Server:
         while time.monotonic() < end:
             if self.proc.poll() is not None:
                 raise RuntimeError("opencode serve exited:\n" + strip_ansi(self.log())[-2000:])
-            self.password = self.password or find_password(self.log())
+            # an opencode that ignores OPENCODE_PASSWORD prints its own: use that one
+            self.password = find_password(self.log()) or self.password
             if self.password:
                 try:
                     self.get("/api/plugin")
@@ -225,6 +247,8 @@ def main(argv=None):
     ap.add_argument("--input", default="null", help="JSON input for --rpc (default null)")
     ap.add_argument("--json", action="store_true", help="print the result as JSON")
     ap.add_argument("--keep", action="store_true", help="keep the temp folder (config, log)")
+    ap.add_argument("--keep-env", action="append", default=[], metavar="NAME",
+                    help="pass this secret-looking variable to the server after all (repeatable)")
     args = ap.parse_args(argv)
 
     if not args.opencode:
@@ -236,7 +260,7 @@ def main(argv=None):
         print(f"not a folder: {plugin_dir}", file=sys.stderr)
         return 2
     try:
-        server = Server(args.opencode, plugin_dir, args.port or free_port())
+        server = Server(args.opencode, plugin_dir, args.port or free_port(), args.keep_env)
     except OSError as err:
         print(f"cannot start {args.opencode}: {err}", file=sys.stderr)
         return 2
@@ -248,12 +272,16 @@ def main(argv=None):
         return 2
     finally:
         server.stop(args.keep)
+    result["env_removed"] = server.env_removed
     if args.keep:
         result["temp"] = server.tmp
     if args.json:
         print(json.dumps(result, indent=2))
     else:
         print_report(result)
+        if server.env_removed:
+            print("environment: left out", len(server.env_removed), "secret-looking variable(s):",
+                  ", ".join(server.env_removed), "(--keep-env NAME passes one)")
         if args.keep:
             print("temp folder:", server.tmp)
     ok = result["plugin"] and (result["plugin"].get("state") or {}).get("status") == "active"

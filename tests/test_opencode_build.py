@@ -454,6 +454,22 @@ class TestPluginProbe(unittest.TestCase):
         self.assertIn("loading plugin", lines[0])
         self.assertIn("setup failed", lines[1])
 
+    def test_child_env_drops_secret_looking_variables(self):
+        environ = {"PATH": "/bin", "HOME": "/h", "LANG": "C", "HTTPS_PROXY": "http://p:1",
+                   "OPENROUTER_API_KEY": "k", "GH_TOKEN": "t", "MY_SECRET": "s",
+                   "DB_PASSWORD": "p", "AWS_SECRET_ACCESS_KEY": "a", "SSH_AUTH_SOCK": "/s",
+                   "Npm_Config_Authtoken": "n", "GOOGLE_APPLICATION_CREDENTIALS": "/c"}
+        env, removed = pp.child_env(environ)
+        self.assertEqual(sorted(env), ["HOME", "HTTPS_PROXY", "LANG", "PATH"])
+        self.assertEqual(removed, sorted(set(environ) - set(env)))
+        self.assertEqual(environ["GH_TOKEN"], "t")  # the caller's mapping is untouched
+
+    def test_child_env_keeps_named_variables(self):
+        env, removed = pp.child_env({"PATH": "/bin", "GH_TOKEN": "t", "X_API_KEY": "k"},
+                                    keep=["GH_TOKEN", "NOT_SET"])
+        self.assertEqual(env, {"PATH": "/bin", "GH_TOKEN": "t"})
+        self.assertEqual(removed, ["X_API_KEY"])
+
     def test_setup_errors_exit_2_without_leaving_temp(self):
         before = set(os.listdir(tempfile.gettempdir()))
         with tempfile.TemporaryDirectory() as d, redirect_stderr(io.StringIO()):

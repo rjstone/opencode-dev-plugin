@@ -6,7 +6,7 @@ license: MIT
 metadata:
   author: Robert Stone
   source: https://github.com/rjstone/opencode-dev-plugin
-  version: "0.3.2"
+  version: "0.3.3"
 ---
 
 # opencode Build docs (v2)
@@ -56,6 +56,9 @@ When they disagree, the higher source wins.
 Check that a plugin loads, without a model or your real config:
 `python scripts/plugin_probe.py <plugin-dir>` (needs the v2 CLI; details in
 its docstring and `references/plugins.local.md` "Load").
+The plugin runs inside the probe's server, so the probe leaves secret-looking
+variables (API keys, tokens) out of that server's environment and prints their
+names; `--keep-env NAME` passes one the plugin needs.
 
 `plugins-server.md` (~1800 lines) and `plugins-gui.md` (~3700 lines) are
 large: list their headings first (`grep -n '^##' <file>`), then read only the
