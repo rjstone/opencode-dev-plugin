@@ -144,8 +144,12 @@ the plugin uses it; **doc** = described here only, not in the template.
 ├── amp/                          doc   Amp plugin module (<name>/index.ts)
 ├── scripts/                      core  the generator (build.ts, generate.ts, types.ts, frontmatter.ts),
 │                                       ci.sh (the repo's own checks), release.sh (makes a release's changes)
-├── tests/                        core  build.test.ts (generator tests; node:test, throwaway
-│                                       folders, no network)
+├── .tests/                       core  build.test.ts (generator tests; node:test, throwaway
+│                                       folders, no network). A dot folder because `claude plugin
+│                                       test .` runs every *.test.ts outside dot folders and
+│                                       node_modules, and would fail on the node:test suite
+├── tests/                        opt   the plugin's own tests, e.g. a mod's `claude plugin test`
+│                                       files (not created empty)
 ├── .github/workflows/                  three thin callers of rjstone/plugin-marketplace's reusable workflows (gen, from the `ci` config)
 │   ├── check.yml                 core  scripts/ci.sh, claude plugin validate, test counts; badges job
 │   ├── release.yml               core  tag, GitHub Release and marketplace notice, from a release commit,
@@ -191,7 +195,7 @@ properties); `tsconfig.json` enforces it with `erasableSyntaxOnly`.
 | `node scripts/build.ts` (`npm run build`) | writes every generated file; deletes generated files whose harness is off or whose input is gone |
 | `node scripts/build.ts --check` (`npm run check`) | exits 1 on a missing, stale or leftover generated file, or on a content error |
 | `--root <dir>` | run against another plugin folder |
-| `npm test` | generator tests |
+| `npm test` | generator tests (`node --test .tests/*.test.ts`; `.tests/` so `claude plugin test` skips them) |
 | `npm run typecheck` | `tsc` strict (installs `typescript` and `@types/node` into the git-ignored `node_modules`) |
 
 Modules: `types.ts` (config shape, `validateConfig`, `nameProblem`), `frontmatter.ts`
@@ -411,7 +415,7 @@ workflows. Pass event values to scripts through `env:`, never by `${{ }}` inside
 ## Staying in step with the template
 
 A plugin made from the template keeps some files identical to the template's: the generator
-modules, their test, `tsconfig.json`, the three workflow callers, `CLAUDE.md`, and this file
+modules, their test (`.tests/build.test.ts`), `tsconfig.json`, the three workflow callers, `CLAUDE.md`, and this file
 from the `template-reference` marker to the end. The list and the script that compares them are
 not in the plugin: they live on the template's `maintenance` branch (`scripts/template-files.txt`
 and `scripts/template-drift.sh`).
