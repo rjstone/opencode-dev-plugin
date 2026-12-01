@@ -22,7 +22,6 @@
     "shortDescription": "opencode v2 dev skills",
     "longDescription": "Skills for working with opencode v2: building plugins (@opencode/plugin, SDK, client), the CLI and TUI, the server HTTP API, and OpenCode Console administration and inference, with cached upstream docs.",
     "developerName": "rjstone",
-    "capabilities": [],
     "websiteURL": "https://github.com/rjstone/opencode-dev-plugin"
   }
 }

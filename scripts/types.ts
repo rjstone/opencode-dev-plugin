@@ -23,6 +23,16 @@ export interface Author {
   url?: string;
 }
 
+// The shared CI the generated workflow callers point at (a copy of rjstone/plugin-marketplace's ci/).
+export interface CiConfig {
+  repo: string; // owner/repo that holds the reusable plugin-*.yml workflows
+  ref: string; // branch or tag of that repo
+  templateRepo?: string; // owner/repo for the drift report; omitted = no drift report
+  fetchDepth?: number; // check.yml fetch-depth input (0 = full history); omitted = the shared default
+  notifyMarketplace?: boolean; // write the notify-marketplace.yml caller
+  pluginTests?: boolean; // check.yml plugin-tests input (claude plugin test); omitted or false = off
+}
+
 export interface Config {
   name: string;
   displayName: string;
@@ -37,6 +47,7 @@ export interface Config {
   icon: string;
   category: string;
   harnesses: Record<Harness, boolean>;
+  ci: CiConfig;
   // Per-harness extras, merged (deeply) into that harness's manifest only.
   agentPlugins?: Record<string, unknown>;
   codex?: Record<string, unknown>; // merged into plugin.json extensions["com.openai"]
@@ -48,6 +59,9 @@ export interface Config {
   kimi?: Record<string, unknown>;
   muse?: Record<string, unknown>;
   packageJson?: Record<string, unknown>;
+  // cliff.toml extras: rewrite a commit message before parsing (for example, give a
+  // squash merge that kept GitHub's "Merge pull request" title its conventional title).
+  changelog?: { commitPreprocessors?: { pattern: string; replace: string }[] };
 }
 
 // mcp/servers.json: one neutral list; {root} and {data} become each harness's variables.
@@ -148,6 +162,32 @@ export function validateConfig(raw: unknown): string[] {
   }
   if (typeof c.icon === 'string' && (c.icon.startsWith('/') || c.icon.includes('..'))) {
     errors.push('icon must be a path inside the repo');
+  }
+  if (c.changelog !== undefined) {
+    const pre = isObject(c.changelog) ? c.changelog.commitPreprocessors : 'bad';
+    if (pre !== undefined && (!Array.isArray(pre) || pre.some((p) => !isObject(p)
+      || typeof p.pattern !== 'string' || typeof p.replace !== 'string'))) {
+      errors.push('changelog.commitPreprocessors must be a list of {pattern, replace} strings');
+    }
+  }
+  if (c.ci === undefined) errors.push('ci is required: {repo, ref, templateRepo?, fetchDepth?, notifyMarketplace?, pluginTests?}');
+  else if (!isObject(c.ci)) errors.push('ci must be an object');
+  else {
+    const OWNER_REPO = /^[\w.-]+\/[\w.-]+$/;
+    if (typeof c.ci.repo !== 'string' || !OWNER_REPO.test(c.ci.repo)) errors.push('ci.repo must be owner/repo');
+    if (typeof c.ci.ref !== 'string' || !/^[\w./-]+$/.test(c.ci.ref)) errors.push('ci.ref must be a non-empty branch or tag name ([\\w./-]+)');
+    if (c.ci.templateRepo !== undefined && (typeof c.ci.templateRepo !== 'string' || !OWNER_REPO.test(c.ci.templateRepo))) {
+      errors.push('ci.templateRepo must be owner/repo');
+    }
+    if (c.ci.fetchDepth !== undefined && (typeof c.ci.fetchDepth !== 'number' || !Number.isInteger(c.ci.fetchDepth) || c.ci.fetchDepth < 0)) {
+      errors.push('ci.fetchDepth must be a non-negative integer');
+    }
+    if (c.ci.notifyMarketplace !== undefined && typeof c.ci.notifyMarketplace !== 'boolean') {
+      errors.push('ci.notifyMarketplace must be true or false');
+    }
+    if (c.ci.pluginTests !== undefined && typeof c.ci.pluginTests !== 'boolean') {
+      errors.push('ci.pluginTests must be true or false');
+    }
   }
   if (!isObject(c.harnesses)) {
     errors.push('harnesses must be an object');

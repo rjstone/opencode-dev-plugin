@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# This repo's own checks. The shared check workflow (rjstone/plugin-ci) runs it in CI; run it
+# This repo's own checks. The marketplace's shared check workflow (rjstone/plugin-marketplace) runs it in CI; run it
 # by hand before committing. Claude Code validation is separate (see CLAUDE.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."

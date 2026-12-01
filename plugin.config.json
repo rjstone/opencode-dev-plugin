@@ -33,5 +33,11 @@
     "pi": true,
     "kimi": true,
     "muse": false
+  },
+  "ci": {
+    "repo": "rjstone/plugin-marketplace",
+    "ref": "main",
+    "templateRepo": "rjstone/harness-plugin-template",
+    "notifyMarketplace": true
   }
 }

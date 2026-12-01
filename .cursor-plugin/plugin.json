@@ -3,8 +3,7 @@
   "version": "0.2.1",
   "description": "Skills for working with opencode v2: building plugins (@opencode/plugin, SDK, client), the CLI and TUI, the server HTTP API, and OpenCode Console administration and inference, with cached upstream docs.",
   "author": {
-    "name": "rjstone",
-    "url": "https://github.com/rjstone"
+    "name": "rjstone"
   },
   "homepage": "https://github.com/rjstone/opencode-dev-plugin",
   "repository": "https://github.com/rjstone/opencode-dev-plugin",
@@ -18,5 +17,5 @@
     "console"
   ],
   "displayName": "OpenCode Dev",
-  "logo": "./assets/icon.png"
+  "logo": "assets/icon.png"
 }
